@@ -6,18 +6,10 @@ export default function WatchOptions({ title, country, region }) {
   const free = title.groups.find((g) => g.label === "Free");
   const paid = title.groups.filter((g) => g !== free);
   function offer(p, isFree) {
-    const source = isFree
-      ? offerLink(p.provider_id, title.title, country)
-      : null;
-    const query = encodeURIComponent(title.title);
-    const fallback = /^Netflix( |$)/.test(p.provider_name)
-      ? "https://www.netflix.com/search?q=" + query
-      : /^(Amazon Prime Video|Amazon Video|Prime Video)( |$)/.test(
-            p.provider_name,
-          )
-        ? "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + query
-        : null;
-    const href = p.direct || fallback || source || title.link;
+    const search =
+      !p.direct &&
+      offerLink(p.provider_id, title.title, country, p.provider_name);
+    const href = p.direct || search;
     const contents = (
       <>
         {p.logo_path ? (
@@ -33,7 +25,8 @@ export default function WatchOptions({ title, country, region }) {
         )}
         <span>
           {p.provider_name}
-          {fallback && !p.direct && <small>Search platform</small>}
+          {search && <small>Search platform</small>}
+          {!href && <small>Link unavailable</small>}
           {isFree && p.withAds && <small>With ads</small>}
         </span>
         {href && <ArrowUpRight aria-hidden="true" />}
@@ -49,9 +42,7 @@ export default function WatchOptions({ title, country, region }) {
         title={
           p.direct
             ? "Open " + title.title + " on " + p.provider_name
-            : source || fallback
-              ? "Search " + p.provider_name
-              : "See regional offers on TMDB"
+            : "Search " + p.provider_name
         }
       >
         {contents}
@@ -115,7 +106,7 @@ export default function WatchOptions({ title, country, region }) {
           <a href="https://www.justwatch.com/" target="_blank" rel="noreferrer">
             JustWatch
           </a>
-          . Offers open on the service or TMDB.
+          .
         </small>
       )}
     </section>

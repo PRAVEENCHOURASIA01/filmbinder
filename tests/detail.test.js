@@ -59,3 +59,36 @@ test("direct links require a matching region and an official title URL", async (
     0,
   );
 });
+test("provider destinations stay scoped to offer type and country", async () => {
+  const { titleLinks } = await import("../catalog.js");
+  for (const [id, host] of [
+    [2336, "www.hotstar.com"],
+    [2, "tv.apple.com"],
+    [232, "www.zee5.com"],
+    [192, "www.youtube.com"],
+    [999, "example.org"],
+  ]) {
+    const link = (type, url) => {
+      const cx = Buffer.from(
+        JSON.stringify({
+          data: [{ data: { providerId: id, monetizationType: type } }],
+        }),
+      ).toString("base64url");
+      return (
+        '<a href="https://click.justwatch.com/a?cx=' +
+        cx +
+        "&r=" +
+        encodeURIComponent(url) +
+        '&uct_country=in">'
+      );
+    };
+    const root = "https://" + host + "/";
+    const html = link("rent", root + "rent") + link("buy", root + "buy");
+    assert.equal(titleLinks(html, "IN").get(id + ":Rent").url, root + "rent");
+    assert.equal(titleLinks(html, "IN").get(id + ":Buy").url, root + "buy");
+    assert.equal(
+      titleLinks(link("rent", "https://www.themoviedb.org/movie/1"), "IN").size,
+      0,
+    );
+  }
+});

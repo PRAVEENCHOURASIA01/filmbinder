@@ -196,15 +196,8 @@ export async function detail(id, country, includeRating = true) {
       : null;
   const watch = d["watch/providers"]?.results?.[region(country)];
   const regionalGroups = groups(watch);
-  const offers = regionalGroups
-    .flatMap((g) => g.items)
-    .filter((p) =>
-      /^(Netflix|Amazon Prime Video|Amazon Video|Prime Video)( |$)/.test(
-        p.provider_name,
-      ),
-    );
-  if (includeRating && offers.length)
-    await resolveLinks(watch?.link, region(country), offers);
+  if (includeRating && regionalGroups.length)
+    await resolveLinks(watch?.link, region(country), regionalGroups);
   const videos = (d.videos?.results || []).filter(
     (v) =>
       v.site === "YouTube" && v.type === "Trailer" && /^[\w-]{11}$/.test(v.key),
@@ -298,13 +291,46 @@ export function titleLinks(html, country) {
         /^www\.amazon\.(com|co\.uk|de|in|co\.jp|ca|fr|it|es|com\.au)$/.test(
           hostname,
         ) && /\/(dp|gp\/video\/detail|gp\/product)\//.test(path);
-      if (!netflix && !prime && !amazon) continue;
+      if (
+        !hostname.includes(".") ||
+        /^(?:[0-9.]+)$|(?:^|\.)(?:themoviedb\.org|tmdb\.org|justwatch\.com|localhost|local)$/i.test(
+          hostname,
+        )
+      )
+        continue;
       const data = JSON.parse(
         Buffer.from(q.get("cx"), "base64url").toString(),
       ).data;
-      const provider = data.find((x) => x.data?.providerId)?.data.providerId;
-      if (provider && !links.has(provider))
-        links.set(provider, { url: target.href, netflix });
+      const ctx = data.find((x) => x.data?.providerId)?.data;
+      if (!ctx) continue;
+      const provider = ctx.providerId;
+      const hosts = {
+        8: ["netflix.com"],
+        1796: ["netflix.com"],
+        2: ["tv.apple.com", "itunes.apple.com"],
+        350: ["tv.apple.com"],
+        2336: ["hotstar.com", "jiohotstar.com"],
+        232: ["zee5.com"],
+        192: ["youtube.com", "youtu.be"],
+      };
+      if (
+        hosts[provider] &&
+        !hosts[provider].some(
+          (h) => hostname === h || hostname.endsWith("." + h),
+        )
+      )
+        continue;
+      if ([8, 1796].includes(provider) && !netflix) continue;
+      if ([9, 10, 119, 2100].includes(provider) && !prime && !amazon) continue;
+      const label = {
+        flatrate: "Subscription",
+        rent: "Rent",
+        buy: "Buy",
+        ads: "Free",
+        free: "Free",
+      }[ctx.monetizationType];
+      const key = label ? provider + ":" + label : provider;
+      if (!links.has(key)) links.set(key, { url: target.href });
     } catch {
       continue;
     }
@@ -332,9 +358,12 @@ async function resolveLinks(link, country, offers) {
   }
   const links = await hit.pending;
   if (!links.size) hit.until = Math.min(hit.until, Date.now() + 60000);
-  for (const p of offers) {
-    const match = links.get(p.provider_id);
-    if (match && match.netflix === p.provider_name.startsWith("Netflix"))
-      p.direct = match.url;
+  for (const group of offers) {
+    for (const p of group.items) {
+      const match =
+        links.get(p.provider_id + ":" + group.label) ||
+        links.get(p.provider_id);
+      if (match) p.direct = match.url;
+    }
   }
 }
