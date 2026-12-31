@@ -2,6 +2,8 @@
 
 Your movies. Your shows. One place.
 
+[Open FilmBinder](https://filmbinder.vercel.app/)
+
 Discover movies, series and documentaries. Keep a private library in your browser and publish individual reviews or collections as unlisted snapshots. Anyone with a link can read it. No account is required.
 
 ## Local setup
@@ -28,9 +30,9 @@ Set TMDB_KEY to a [TMDB v3 API key](https://www.themoviedb.org/settings/api) and
 
 React and Vite build static assets. Express serves the app, public preview metadata and a same-origin API. TMDB responses are cached in memory for 15 minutes and OMDb responses for 24 hours within a 1,000-entry process cache. The app requests ratings on title pages only. Changing package.json displayName updates the runtime brand. npm requires a separate lowercase package identifier.
 
-Browser storage keeps title summaries by media type and ID, votes, watched and saved flags, reviews and named lists. Library → Export backup downloads JSON. Restore replaces the current library after confirmation. There is no account sync or automatic import from earlier versions. Export before changing domains or clearing site data.
+Use the moon or sun button in the header or an open dialog to change themes. Light is the initial theme. The selection persists on this origin across pages and tabs. Browser storage keeps title summaries by media type and ID, votes, watched and saved flags, reviews and named lists. Library → Export backup downloads JSON. Restore replaces the current library after confirmation. There is no account sync or automatic import from earlier versions. Export before changing domains or clearing site data.
 
-SQLite stores only public snapshots with random identifiers, up to 100 unique title IDs and either a collection name or a review of up to 500 characters. Edits to the private library do not update shared copies. Links remain readable until removed by the operator. For a takedown, back up the database and delete the matching row from the shares table by its UUID. Shares are unlisted and marked noindex. Requests have per-IP limits, including six publications per minute. Input checks reject markup and common link patterns. These controls do not guarantee content moderation. Run one instance and keep its disk persistent.
+The local server uses SQLite and Vercel uses a private Blob store. Both store unlisted snapshots with random identifiers, up to 100 unique title IDs and either a collection name or a review of up to 500 characters. Edits to the private library do not update shared copies. Links remain readable until removed by the operator. For a takedown on Vercel, delete the matching shares/<UUID>.json object in the private store. For a self-hosted installation, back up SQLite and delete the matching row from the shares table by its UUID. Shares are unlisted and marked noindex. Requests have per-IP limits, including six publications per minute. Input checks reject markup and common link patterns. These controls do not guarantee content moderation. Rate counters and catalog caches are per server instance. For larger deployments, enforce global throttling at the edge. Run SQLite on a single instance with a persistent disk.
 
 ## Discovery and viewing
 
@@ -49,6 +51,17 @@ node --env-file=.env tests/browser.js --live
 ```
 
 Browser checks require Google Chrome. They start an ephemeral server with a temporary database and open a second Chrome process for shared pages. The first uses fixtures for deterministic data, the second uses your API quota. With the app running on port 3000, `node tests/live.js` checks provider data, watch page status and the embedded player. Browser screenshots go to the system /tmp folder.
+
+## Vercel production
+
+The live deployment uses the filmbinder project on Vercel. The GitHub branch and production deployment are published separately. Changes to a branch do not trigger a release in this setup.
+
+1. With the Vercel CLI authenticated, run `vercel link --project filmbinder`. Choose the existing project and its team.
+2. For a fresh installation, add TMDB_KEY and OMDB_KEY as production secrets in Project Settings. Connect a **private** Vercel Blob store to production. Use the connection variables supplied by Vercel. Reuse the same store to preserve existing links. The CLI command for first setup is `vercel blob create-store filmbinder-shares --access private --environment production --yes`. Do not create another store for an existing deployment.
+3. Run the local checks above. Deploy with `vercel deploy --prod --skip-domain`. Test the staged URL, then run `vercel promote <deployment-url>`. The build in vercel.json emits static assets and a server-rendered HTML shell. api/index.js serves Express including share previews.
+4. Check public access with `node tests/public.js https://filmbinder.vercel.app`. Append an existing collection UUID to also verify anonymous readback in fresh browser contexts. The test saves only in temporary browser storage.
+
+Local libraries and locally created share links remain on their original origin. To move a library online, export its backup from localhost, restore on the public site and publish new links there.
 
 ## Deploy on a Linux host with Docker and Caddy
 

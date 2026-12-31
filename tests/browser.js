@@ -63,29 +63,38 @@ for (const width of [390, 1440]) {
     };
     const p = await make(browser);
     async function snap(name, page = p) {
-      await page.evaluate(async () => {
-        await Promise.all(
-          [...document.querySelectorAll(".hero,.cinema,.poster")].map((el) => {
-            const i = new Image();
-            i.src = el.src || el.style.backgroundImage.slice(5, -2);
-            return i.decode().catch(() => {});
-          }),
+      await page.evaluate(() => scrollTo(0, 0));
+      const switcher = page.locator("nav .themeSwitch");
+      await page.evaluate(() => document.fonts.ready);
+      for (const mode of ["light", "dark"]) {
+        if (
+          (await page.evaluate(
+            () => document.documentElement.dataset.theme || "light",
+          )) !== mode
+        )
+          await switcher.click();
+        await page.waitForTimeout(240);
+        assert.equal(
+          await page.evaluate(
+            () => getComputedStyle(document.body).colorScheme,
+          ),
+          mode,
         );
-      });
-      await page.waitForTimeout(200);
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        width,
-      );
-      await page.screenshot({
-        path: "/tmp/ck" + width + name + ".jpg",
-        quality: 65,
-      });
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          width,
+        );
+        await page.screenshot({
+          path: "/tmp/film-" + width + name + mode + ".jpg",
+          quality: 78,
+          fullPage: name !== "home" && name !== "results",
+        });
+      }
     }
     await p.goto(base);
     await p.waitForSelector(".hero");
     assert.match(await p.title(), /FilmBinder/);
-    if (!live) await snap("home");
+    await snap("home");
     await p.locator(".reel > div button").nth(1).click();
     assert.equal(
       await p.locator(".reel button[aria-pressed=true]").getAttribute("title"),
@@ -99,10 +108,15 @@ for (const width of [390, 1440]) {
     await p.locator(".freeToggle").click();
     await p.fill("[type=search]", "Interstellar");
     await p.waitForSelector("article");
+    await snap("results");
     await p.locator('[aria-label="Like Interstellar"]').first().click();
     await p.getByText("Undo").click();
     await p.click('article a[href="/title/movie-157336"]');
     await p.waitForSelector("textarea");
+    assert.equal(
+      await p.evaluate(() => document.documentElement.dataset.theme),
+      "dark",
+    );
     const directory = p.locator('.watch a[href="https://fmhy.net/video"]');
     await directory.waitFor();
     assert.equal(await directory.getAttribute("target"), "_blank");

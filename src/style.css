@@ -101,7 +101,7 @@ button:hover,
 .btn:hover,
 select:hover {
   background: #2b2c33;
-  color: white;
+  color: var(--ink);
   border-color: #55555e;
 }
 button:active,
@@ -136,7 +136,7 @@ svg {
 }
 button[aria-pressed="true"] {
   color: var(--accent);
-  background: #392422;
+  background: var(--wash);
   border-color: #633c32;
 }
 h1 {
@@ -169,7 +169,7 @@ blockquote {
   font-weight: 470;
   font-size: 15px;
   line-height: 1.65;
-  color: #cdccd1;
+  color: var(--muted);
   margin: 16px 0;
   max-width: 70ch;
 }
@@ -214,7 +214,7 @@ nav {
 }
 .brand:hover,
 .spotlight a:not(.btn):hover {
-  color: white;
+  color: var(--ink);
 }
 .navLinks {
   height: 100%;
@@ -306,8 +306,8 @@ nav kbd {
 .suggest,
 dialog,
 aside {
-  background: #1c1d22;
-  border: 1px solid #383a41;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
   box-shadow: 0 18px 50px #0008;
@@ -346,13 +346,7 @@ main {
 main.home {
   padding-top: 0;
 }
-.shared:before,
-.cinema:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
+
 .overline {
   display: flex;
   align-items: center;
@@ -430,7 +424,7 @@ main.home {
   box-shadow: 0 2px 5px #0003;
 }
 .types button:hover {
-  color: white;
+  color: var(--ink);
 }
 .tools {
   margin-left: auto;
@@ -454,7 +448,7 @@ main.home {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mint);
+  background: var(--green);
   margin-right: 9px;
 }
 .freeToggle .desktop {
@@ -465,7 +459,7 @@ main.home {
   margin-left: 4px;
 }
 .tools .freeToggle[aria-pressed="true"] {
-  color: var(--mint);
+  color: var(--green);
   background: #142821;
   border-color: #345445;
 }
@@ -547,7 +541,7 @@ article strong {
   border-radius: 9px;
   background: #0c0c11a3;
   border-color: #ffffff29;
-  color: white;
+  color: var(--ink);
 }
 .cardBookmark button:hover {
   background: #111116;
@@ -594,13 +588,13 @@ article > button {
   background: none;
   border: none;
   padding: 8px 0;
-  color: #cfced5;
+  color: var(--muted);
   width: fit-content;
   margin-bottom: 18px;
 }
 .back:hover {
   background: none;
-  color: white;
+  color: var(--ink);
 }
 .detail {
   display: grid;
@@ -608,7 +602,7 @@ article > button {
   gap: 0 clamp(28px, 4vw, 64px);
   padding-bottom: 14px;
 }
-.detail > .poster {
+.detail > .mounted {
   grid-row: span 2;
   align-self: center;
   max-width: 285px;
@@ -623,26 +617,13 @@ article > button {
 .filmHeader h1 {
   margin: 17px 0;
 }
-.cinema {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 690px;
-  background: center 25% / cover;
-  z-index: -2;
-}
-.cinema:after {
-  background:
-    linear-gradient(0deg, var(--bg) 1%, #0d0e11a8 70%, #0d0e1126),
-    linear-gradient(90deg, #0d0e11cc 22%, #0d0e1177 61%, transparent);
-}
+
 .meta > span:first-child {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #dcdce2;
+  color: var(--muted);
 }
 .rating {
   display: flex;
@@ -672,7 +653,7 @@ article > button {
   margin-left: -3px;
 }
 .filmBody p {
-  color: #e2e2e5;
+  color: var(--muted);
   max-width: 76ch;
 }
 .mainControls {
@@ -700,7 +681,7 @@ article > button {
   background: none;
   padding: 8px 0;
   font-size: 13px;
-  color: #d0d1d6;
+  color: var(--muted);
   gap: 6px;
 }
 .subControls button[aria-pressed="true"],
@@ -742,31 +723,31 @@ article > button {
   margin: 12px 0;
   border-radius: 14px;
   padding: 18px;
-  background: #17181c;
+  background: var(--panel);
   border: 1px solid var(--line);
 }
 .freeOffers {
-  background: #12211e;
-  border-color: #284139;
+  background: var(--greenwash);
+  border-color: var(--line);
 }
 .freeOffers h3 {
-  color: var(--mint);
+  color: var(--green);
 }
 .offers {
   margin-top: 13px;
 }
 .offer {
-  border: 1px solid #34363b;
+  border: 1px solid var(--line);
   border-radius: 11px;
   min-height: 50px;
   padding: 10px 12px;
   font-size: 14px;
   font-weight: 700;
-  background: #191a1f;
+  background: var(--panel);
 }
 .freeOffers .offer {
-  background: #1b332d;
-  border-color: #335047;
+  background: var(--panel);
+  border-color: var(--line);
 }
 .offer img {
   border-radius: 6px;
@@ -781,8 +762,8 @@ article > button {
 .offer:hover,
 .fmhy:hover,
 .catalogLinks a:hover {
-  background: #25262d;
-  color: white;
+  background: var(--hover);
+  color: var(--ink);
   border-color: #666;
 }
 .offer small,
@@ -798,7 +779,7 @@ article > button {
   display: none;
 }
 .catalogs summary svg:first-child {
-  color: var(--mint);
+  color: var(--green);
 }
 .catalogs summary svg:last-child {
   margin-left: auto;
@@ -820,7 +801,7 @@ article > button {
   gap: 12px;
   padding: 11px 12px;
   border-radius: 10px;
-  background: #1f2025;
+  background: var(--panel);
   font-size: 14px;
   font-weight: 710;
 }
@@ -831,8 +812,8 @@ article > button {
 .fmhy {
   gap: 14px;
   font-weight: 740;
-  background: #231c1c;
-  border-color: #47302e;
+  background: var(--wash);
+  border-color: var(--line);
   padding: 15px 18px;
 }
 .fmhy small {
@@ -891,7 +872,8 @@ textarea {
   display: none;
 }
 .lists a {
-  background: linear-gradient(115deg, #26272e, #18191d);
+  background: var(--field);
+  border: 1px solid var(--line);
   padding: 16px 20px;
   border-radius: 16px;
   font-size: 17px;
@@ -955,13 +937,9 @@ textarea {
   align-items: end;
   margin-bottom: 28px;
   padding: clamp(22px, 4vw, 54px);
-  background: #211a19 center 32% / cover;
+  background: none;
 }
-.shared:before {
-  background:
-    linear-gradient(90deg, #0c0b11ee, #0c0b11aa 50%, transparent 100%),
-    linear-gradient(0deg, #1010139c, transparent);
-}
+
 .shared h1 {
   margin-top: 12px;
 }
@@ -1120,7 +1098,7 @@ footer summary {
   .filmBody p {
     font-size: 14px;
   }
-  .detail > .poster {
+  .detail > .mounted {
     align-self: start;
   }
   .mainControls .jump {
@@ -1255,7 +1233,7 @@ footer summary {
     grid-template-columns: 25% 1fr;
     gap: 0 18px;
   }
-  .detail > .poster {
+  .detail > .mounted {
     grid-row: 1;
     align-self: center;
   }
@@ -1285,9 +1263,7 @@ footer summary {
   .catalogLinks {
     grid-template-columns: 1fr 1fr;
   }
-  .cinema {
-    height: 480px;
-  }
+
   #watch {
     scroll-margin-top: 135px;
   }
@@ -1422,8 +1398,16 @@ footer summary {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
+  .inner .detail,
+  .inner .shared,
+  .inner .subheader {
+    animation: unfold 0.22s ease-out;
+  }
+  @keyframes unfold {
+    from {
+      transform: translateY(5px);
+      opacity: 0.65;
+    }
   }
   .loading,
   .spotPlaceholder {

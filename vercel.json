@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build && mv dist/index.html dist/shell.html",
+  "outputDirectory": "dist",
+  "functions": { "api/index.js": { "includeFiles": "dist/shell.html" } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}

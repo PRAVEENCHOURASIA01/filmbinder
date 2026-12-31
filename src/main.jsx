@@ -13,6 +13,8 @@ import {
   Film,
   LibraryBig,
   Globe2,
+  Sun,
+  Moon,
   ArrowLeft,
   Compass,
   ArrowRight,
@@ -33,6 +35,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import WatchOptions from "./WatchOptions";
 import "./style.css";
 import "./journal.css";
+import "./pages.css";
 const img = (p, w = 342) => "https://image.tmdb.org/t/p/w" + w + p;
 const kind = (x) => (x.id.startsWith("tv") ? "TV show" : "Movie");
 const genres = {
@@ -119,6 +122,7 @@ function Dialog({ children, close, label }) {
     <dialog aria-label={label} ref={ref} onCancel={close}>
       <div className="row">
         <strong>{label}</strong>
+        <ThemeSwitch />
         <button aria-label="Close" onClick={close}>
           <X />
         </button>
@@ -135,6 +139,46 @@ function initial() {
     bad = true;
     return { items: {}, lists: [] };
   }
+}
+function ThemeSwitch() {
+  const root = document.documentElement;
+  const [dark, setDark] = useState(root.dataset.theme === "dark");
+  function apply(enabled) {
+    root.dataset.theme = enabled ? "dark" : "light";
+    setDark(enabled);
+  }
+  useEffect(() => {
+    function sync() {
+      try {
+        apply(localStorage.getItem("filmbinder-theme") === "dark");
+      } catch {}
+    }
+    window.addEventListener("themechange", sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("themechange", sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+  const action = dark ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <button
+      className="themeSwitch"
+      title={action}
+      aria-label={action}
+      onClick={() => {
+        apply(!dark);
+        try {
+          localStorage.setItem("filmbinder-theme", root.dataset.theme);
+          window.dispatchEvent(new Event("themechange"));
+        } catch {}
+      }}
+    >
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  );
 }
 function App() {
   const [, refresh] = React.useReducer((i) => i + 1, 0);
@@ -336,7 +380,9 @@ function App() {
     return (
       <>
         <div className="row subheader">
-          <h1>My library</h1>
+          <h1>
+            My <em>library</em>
+          </h1>
           <button className="primary" onClick={() => show({ create: true })}>
             <Plus />
             New collection
@@ -435,19 +481,16 @@ function App() {
     const item = lib.items[x.id] || {};
     return (
       <>
-        <div
-          className="cinema"
-          style={{
-            backgroundImage: x.back
-              ? "url(" + img(x.back, innerWidth < 720 ? 780 : 1280) + ")"
-              : "none",
-          }}
-        />
         <div className="detail">
-          <Poster x={x} />
+          <div className="still mounted">
+            <Poster x={x} />
+          </div>
           <div className="filmHeader">
             <div className="meta">
-              <span>{kind(x)}</span>
+              <span>
+                <PressMark />
+                {kind(x)}
+              </span>
               <span className="rating">
                 <b>IMDb</b>
                 {x.rating ? (
@@ -461,7 +504,9 @@ function App() {
                 )}
               </span>
             </div>
-            <h1>{x.title}</h1>
+            <h1>
+              <FeatureTitle title={x.title} />
+            </h1>
             <Facts x={x} />
           </div>
           <div className="filmBody">
@@ -517,7 +562,9 @@ function App() {
             providers={options.data?.providers}
           />
           <section className="review">
-            <h2>Your review</h2>
+            <h2>
+              Your <em>review</em>
+            </h2>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -579,8 +626,9 @@ function App() {
       return (
         <>
           <div className="overline">
-            <span />
-            My collection
+            <PressMark />
+            My collection · {list.ids.length}{" "}
+            {list.ids.length === 1 ? "title" : "titles"}
           </div>
           <div className="row subheader">
             <h1>{list.name}</h1>
@@ -698,6 +746,7 @@ function App() {
                 ))}
             </select>
           </label>
+          <ThemeSwitch />
         </nav>
       </header>
       <main className={home ? "home" : "inner"}>
@@ -855,6 +904,7 @@ function Poster({ x }) {
       height={513}
       className="poster"
       loading="lazy"
+      fetchpriority="low"
       alt=""
       src={img(x.poster)}
     />
@@ -893,26 +943,28 @@ function Shared({ data, grid, page }) {
   const first = cards.data?.[0];
   return (
     <>
-      <div
-        className="hero shared"
-        style={{
-          backgroundImage:
-            first?.back || first?.poster
-              ? "url(" + img(first.back || first.poster, 1280) + ")"
-              : "none",
-        }}
-      >
+      <div className="hero shared">
         <div>
-          <small>
+          <div className="overline">
+            <PressMark />
             {data.review
               ? "Shared review"
               : "Shared collection · " +
                 data.ids.length +
                 (data.ids.length === 1 ? " title" : " titles")}
-          </small>
+          </div>
           <h1>{data.name || first?.title}</h1>
           {data.review && <blockquote>{data.review}</blockquote>}
         </div>
+        {first?.back && (
+          <a
+            href={"/title/" + first.id}
+            className="still"
+            aria-label={"Open " + first.title}
+          >
+            <img alt="" src={img(first.back, 780)} className="scene" />
+          </a>
+        )}
       </div>
       {cards.data ? grid(cards.data) : <Status error={cards.error} />}
       <Pages page={page} more={page * 10 < data.ids.length} />
@@ -1046,6 +1098,7 @@ function FeatureReel({ picks, index, setIndex, move }) {
                     height="65"
                     src={img(pick.back, 300)}
                     loading="lazy"
+                    fetchpriority="low"
                   />
                 </button>
               ))}
@@ -1156,6 +1209,9 @@ function Facts({ x }) {
   );
 }
 
+const initialPicks = JSON.parse(
+  document.getElementById("picks")?.textContent || "null",
+);
 function Discover({ query, country, options, grid, show, save, lib, refresh }) {
   const p = new URLSearchParams(location.search);
   const page = Number(p.get("page")) || 1;
@@ -1165,7 +1221,8 @@ function Discover({ query, country, options, grid, show, save, lib, refresh }) {
   const plain = !query && !count && !selected && !free;
   const [expanded, setExpanded] = useState(!!count);
   const featured = plain && page === 1;
-  const spot = useData(featured ? "spotlight" : null);
+  const spot = useData(featured && !initialPicks ? "spotlight" : null);
+  const picks = initialPicks || spot.data;
   p.set("country", country);
   const { data, error } = useData("search?" + p, query ? 350 : 0);
   function set(k, v) {
@@ -1195,7 +1252,7 @@ function Discover({ query, country, options, grid, show, save, lib, refresh }) {
       </label>
     );
   }
-  const waiting = featured && !spot.data && !spot.error;
+  const waiting = featured && !picks && !spot.error;
   useEffect(() => {
     if (data && !waiting && history.state?.y) {
       scrollTo(0, history.state.y);
@@ -1212,8 +1269,8 @@ function Discover({ query, country, options, grid, show, save, lib, refresh }) {
       {featured &&
         (waiting ? (
           <div className="spotPlaceholder" aria-label="Loading spotlight" />
-        ) : spot.data?.length > 0 ? (
-          <Spotlight picks={spot.data} show={show} save={save} lib={lib} />
+        ) : picks?.length > 0 ? (
+          <Spotlight picks={picks} show={show} save={save} lib={lib} />
         ) : null)}
       <div className="toolbar">
         <h2>
