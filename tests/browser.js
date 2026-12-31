@@ -7,6 +7,7 @@ const live = process.argv.includes("--live");
 if (!live) process.env.TMDB_KEY = process.env.OMDB_KEY = "test";
 const d = {
   id: 157336,
+  media_type: "movie",
   title: "Interstellar",
   overview:
     "A team of explorers travels through a wormhole in space in an attempt to ensure humanity’s survival.",
@@ -37,6 +38,7 @@ if (!live)
         ? [{ iso_3166_1: "IN" }, { iso_3166_1: "US" }]
         : {
             ...d,
+            id: Number(url.pathname.split("/").pop()) || d.id,
             results: url.pathname.includes("watch/providers")
               ? [{ provider_id: 8, provider_name: "Netflix" }]
               : url.pathname.endsWith("/tv")
@@ -84,12 +86,29 @@ for (const width of [390, 1440]) {
     await p.waitForSelector(".hero");
     assert.match(await p.title(), /FilmBinder/);
     if (!live) await snap("home");
+    await p.locator(".reel > div button").nth(1).click();
+    assert.equal(
+      await p.locator(".reel button[aria-pressed=true]").getAttribute("title"),
+      live ? "Severance" : "Interstellar",
+    );
+    await p.locator(".freeToggle").click();
+    await p.waitForSelector("article");
+    assert.equal(new URL(p.url()).searchParams.get("free"), "1");
+    await p.getByRole("button", { name: "Filters", exact: true }).click();
+    await p.getByLabel("All platforms").waitFor();
+    await p.locator(".freeToggle").click();
     await p.fill("[type=search]", "Interstellar");
     await p.waitForSelector("article");
     await p.locator('[aria-label="Like Interstellar"]').first().click();
     await p.getByText("Undo").click();
     await p.click('article a[href="/title/movie-157336"]');
     await p.waitForSelector("textarea");
+    const directory = p.locator('.watch a[href="https://fmhy.net/video"]');
+    await directory.waitFor();
+    assert.equal(await directory.getAttribute("target"), "_blank");
+    assert.ok(await directory.isVisible());
+    await p.locator(".catalogs summary").click();
+    assert.ok(await directory.isVisible());
     await snap("detail");
     await p.getByText("Trailer", { exact: true }).click();
     await p.waitForSelector("iframe", { state: "attached" });
@@ -105,6 +124,11 @@ for (const width of [390, 1440]) {
     await p.getByText("Create collection").click();
     await p.selectOption("nav select", "US");
     if (!live) await p.getByText(/No viewing options/).waitFor();
+    await p
+      .locator(".watchHeading span")
+      .filter({ hasText: "United States" })
+      .waitFor();
+    assert.ok(await directory.isVisible());
     await p.click(".lib");
     await snap("library");
     const download = p.waitForEvent("download");

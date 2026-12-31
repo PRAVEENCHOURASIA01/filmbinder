@@ -14,11 +14,25 @@ import {
   LibraryBig,
   Globe2,
   ArrowLeft,
+  Compass,
+  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  Star,
+  SlidersHorizontal,
+  Ticket,
+  ArrowDown,
+  ArrowUpRight,
 } from "lucide-react";
 import { displayName as brand } from "../package.json";
 import { parse, load, persist } from "./library";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/fraunces/standard.css";
+import "@fontsource-variable/fraunces/standard-italic.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import WatchOptions from "./WatchOptions";
 import "./style.css";
+import "./journal.css";
 const img = (p, w = 342) => "https://image.tmdb.org/t/p/w" + w + p;
 const kind = (x) => (x.id.startsWith("tv") ? "TV show" : "Movie");
 const genres = {
@@ -123,6 +137,24 @@ function initial() {
   }
 }
 function App() {
+  const [, refresh] = React.useReducer((i) => i + 1, 0);
+  const searchInput = useRef();
+  useEffect(() => {
+    const jump = (e) => {
+      if (
+        e.key !== "/" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.target.closest("input,textarea,select,dialog,[contenteditable]")
+      )
+        return;
+      e.preventDefault();
+      searchInput.current.focus();
+    };
+    window.addEventListener("keydown", jump);
+    return () => window.removeEventListener("keydown", jump);
+  }, []);
   const [lib, setLib] = useState(initial),
     [toast, say] = useState(null),
     [modal, show] = useState(null);
@@ -145,6 +177,11 @@ function App() {
   );
   const shared = useData(route === "s" ? "share/" + id : null);
   const home = !route;
+
+  const activeCountry = options.data?.countries || [
+    ...new Set([country, "IN", "US", "GB", "AU", "CA"]),
+  ];
+
   const list = lib.lists.find((l) => l.id === id);
   const facet = params.get("tab") || "Saved";
   const page = Number(params.get("page")) || 1;
@@ -227,7 +264,7 @@ function App() {
       say({ msg: e.message });
     }
   }
-  function actions(x, full = false) {
+  function actions(x, mode = "votes") {
     const item = lib.items[x.id] || {};
     return (
       <div className="actions">
@@ -235,31 +272,33 @@ function App() {
           ["Like", ThumbsUp, 1],
           ["Dislike", ThumbsDown, -1],
           ["Save", Bookmark, 0],
-        ].map(([label, Icon, v]) => {
-          const active = v ? item.vote === v : !!item.saved;
-          return (
-            <button
-              key={label}
-              aria-label={label + " " + x.title}
-              title={label}
-              aria-pressed={active}
-              onClick={() =>
-                patch(
-                  x,
-                  v ? { vote: active ? 0 : v } : { saved: !active },
-                  active
-                    ? "Removed " + label.toLowerCase()
-                    : label === "Save"
-                      ? "Saved for later"
-                      : label + "d",
-                )
-              }
-            >
-              <Icon fill={active ? "currentColor" : "none"} />
-              {full && !v && (active ? "Saved" : "Save")}
-            </button>
-          );
-        })}
+        ]
+          .filter(([, , v]) => mode === "all" || (mode === "votes" ? !!v : !v))
+          .map(([label, Icon, v]) => {
+            const active = v ? item.vote === v : !!item.saved;
+            return (
+              <button
+                key={label}
+                aria-label={label + " " + x.title}
+                title={label}
+                aria-pressed={active}
+                onClick={() =>
+                  patch(
+                    x,
+                    v ? { vote: active ? 0 : v } : { saved: !active },
+                    active
+                      ? "Removed " + label.toLowerCase()
+                      : label === "Save"
+                        ? "Saved for later"
+                        : label + "d",
+                  )
+                }
+              >
+                <Icon fill={active ? "currentColor" : "none"} />
+                {mode === "all" && !v && (active ? "Saved" : "Save")}
+              </button>
+            );
+          })}
       </div>
     );
   }
@@ -271,11 +310,15 @@ function App() {
             <a href={"/title/" + x.id}>
               <Poster x={x} />
               <strong>{x.title}</strong>
-              <small>
-                {kind(x)} · {x.year || "Year unknown"}
-              </small>
             </a>
-            {actions(x)}
+            <div className="cardBookmark">{actions(x, "bookmark")}</div>
+            <div className="cardMeta">
+              <small>
+                {x.year && <>{x.year} · </>}
+                {kind(x)}
+              </small>
+              {actions(x)}
+            </div>
             {route === "list" && (
               <button onClick={() => toggle(list, x)}>Remove</button>
             )}
@@ -292,7 +335,7 @@ function App() {
     const all = Object.values(lib.items).reverse();
     return (
       <>
-        <div className="row">
+        <div className="row subheader">
           <h1>My library</h1>
           <button className="primary" onClick={() => show({ create: true })}>
             <Plus />
@@ -302,9 +345,23 @@ function App() {
         <div className="lists">
           {lib.lists.map((l) => (
             <a key={l.id} href={"/list/" + l.id}>
-              <LibraryBig />
-              {l.name}
-              <small>{l.ids.length}</small>
+              <div className="covers">
+                {l.ids.length ? (
+                  l.ids
+                    .slice(0, 3)
+                    .reverse()
+                    .map((i) => <Poster key={i} x={lib.items[i]} />)
+                ) : (
+                  <LibraryBig />
+                )}
+              </div>
+              <span>
+                {l.name}
+                <small>
+                  {l.ids.length} {l.ids.length === 1 ? "title" : "titles"}
+                </small>
+              </span>
+              <ChevronRight />
             </a>
           ))}
         </div>
@@ -331,7 +388,7 @@ function App() {
               })[facet],
           ),
         )}
-        <section>
+        <section className="backup">
           <h2>Library backup</h2>
           <p>
             Your library lives in this browser. Export it before clearing
@@ -388,25 +445,28 @@ function App() {
         />
         <div className="detail">
           <Poster x={x} />
-          <div>
+          <div className="filmHeader">
             <div className="meta">
-              {kind(x)} · {x.year}{" "}
-              {x.runtime
-                ? " · " + x.runtime + " min"
-                : x.seasons
-                  ? " · " + x.seasons + " seasons"
-                  : ""}{" "}
-              <b>IMDb {x.rating ? x.rating + "/10" : "unavailable"}</b>
+              <span>{kind(x)}</span>
+              <span className="rating">
+                <b>IMDb</b>
+                {x.rating ? (
+                  <>
+                    <Star fill="currentColor" />
+                    {x.rating}
+                    <small>/10</small>
+                  </>
+                ) : (
+                  "unavailable"
+                )}
+              </span>
             </div>
             <h1>{x.title}</h1>
-            <small>
-              {x.genres
-                .map((g) => genres[g])
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
+            <Facts x={x} />
+          </div>
+          <div className="filmBody">
             <p>{x.summary || "Synopsis unavailable."}</p>
-            <div className="flow">
+            <div className="flow mainControls">
               {x.trailer ? (
                 <button
                   className="primary"
@@ -418,16 +478,13 @@ function App() {
               ) : (
                 <small>Trailer unavailable</small>
               )}
-              {actions(x, true)}
+              {actions(x, "all")}
               <a className="btn jump" href="#watch">
-                Where to watch ↓
+                Where to watch
+                <ArrowDown />
               </a>
-              <button onClick={() => share(location.pathname)}>
-                <Share2 />
-                Share
-              </button>
             </div>
-            <div className="flow">
+            <div className="flow subControls">
               <button
                 aria-pressed={!!item.watched}
                 onClick={() =>
@@ -445,55 +502,21 @@ function App() {
                 <Plus />
                 Collection
               </button>
+              <button onClick={() => share(location.pathname)}>
+                <Share2 />
+                Share
+              </button>
             </div>
           </div>
         </div>
         <div className="columns">
-          <section>
-            <h2 id="watch">Where to watch · {names.of(country)}</h2>
-            {x.groups.length && x.link ? (
-              <>
-                {x.groups.map((g) => (
-                  <div key={g.label}>
-                    <h3 className={g.label === "Free" ? "accent" : ""}>
-                      {g.label}
-                    </h3>
-                    <div className="flow">
-                      {g.items.map((p) => (
-                        <a
-                          className="btn"
-                          target="_blank"
-                          rel="noreferrer"
-                          key={p.provider_id}
-                          href={x.link}
-                          title="See regional offers on TMDB"
-                        >
-                          {p.logo_path && (
-                            <img
-                              width="24"
-                              height="24"
-                              alt=""
-                              src={img(p.logo_path, 92)}
-                            />
-                          )}
-                          {p.provider_name} ↗
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <small>
-                  Links open the regional offer list on TMDB. Availability by
-                  JustWatch.
-                </small>
-              </>
-            ) : (
-              <p>
-                No viewing options listed for this country. Try another region.
-              </p>
-            )}
-          </section>
-          <section>
+          <WatchOptions
+            title={x}
+            country={country}
+            region={names.of(country)}
+            providers={options.data?.providers}
+          />
+          <section className="review">
             <h2>Your review</h2>
             <form
               onSubmit={(e) => {
@@ -534,15 +557,32 @@ function App() {
   }
   const close = () => show(null);
   function body() {
-    if (home) return <Discover {...{ query, country, options, grid }} />;
+    if (home)
+      return (
+        <Discover
+          {...{
+            query,
+            country,
+            options,
+            grid,
+            show,
+            save: patch,
+            lib,
+            refresh,
+          }}
+        />
+      );
     if (route === "library") return library();
     if (route === "title")
       return title.data ? detail(title.data) : <Status error={title.error} />;
     if (route === "list" && list)
       return (
         <>
-          <p>My collection</p>
-          <div className="row">
+          <div className="overline">
+            <span />
+            My collection
+          </div>
+          <div className="row subheader">
             <h1>{list.name}</h1>
             <button
               disabled={!list.ids.length}
@@ -578,38 +618,62 @@ function App() {
             <img src="/logo.svg" alt="" width="34" height="34" />
             {brand}
           </a>
+          <div className="navLinks">
+            <a href="/" aria-current={home ? "page" : undefined}>
+              <Compass />
+              Discover
+            </a>
+            <a
+              className="lib"
+              aria-label="My library"
+              aria-current={
+                ["library", "list"].includes(route) ? "page" : undefined
+              }
+              href="/library"
+            >
+              <LibraryBig />
+              <span>My library</span>
+            </a>
+          </div>
           <form
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
-              location.href = "/?q=" + encodeURIComponent(query.trim());
+              if (home) {
+                searchInput.current.blur();
+                scrollTo(0, 0);
+              } else location.href = "/?q=" + encodeURIComponent(query.trim());
             }}
           >
             <Search />
             <input
               type="search"
+              ref={searchInput}
               onKeyDown={(e) => {
                 if (!home && e.key === "Escape") setQ("");
               }}
               maxLength={100}
               aria-label="Search titles"
-              placeholder="Search movies & shows"
+              placeholder="Search movies & TV shows"
               value={query}
               onChange={(e) => {
                 const q = e.target.value;
                 setQ(q);
                 if (home) {
+                  window.scrollTo(0, 0);
                   params.delete("page");
                   q ? params.set("q", q) : params.delete("q");
                   history.replaceState(null, "", "/?" + params);
                 }
               }}
             />
+            {!query && <kbd aria-hidden="true">/</kbd>}
             {!home && query.trim() && <Suggestions query={query} />}
           </form>
           <label className="region">
             <Globe2 />
             {country}
+            <ChevronDown />
             <select
               aria-label="Watch country"
               value={country}
@@ -625,24 +689,18 @@ function App() {
                 }
               }}
             >
-              {(
-                options.data?.countries || [
-                  ...new Set([country, "IN", "US", "GB", "AU", "CA"]),
-                ]
-              ).map((c) => (
-                <option key={c} value={c}>
-                  {names.of(c)}
-                </option>
-              ))}
+              {[...activeCountry]
+                .sort((a, b) => names.of(a).localeCompare(names.of(b)))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {names.of(c)}
+                  </option>
+                ))}
             </select>
           </label>
-          <a className="lib" aria-label="My library" href="/library">
-            <LibraryBig />
-            <span>My library</span>
-          </a>
         </nav>
       </header>
-      <main>
+      <main className={home ? "home" : "inner"}>
         {!home && (
           <button
             className="back"
@@ -793,6 +851,8 @@ function Poster({ x }) {
   return x.poster && !failed ? (
     <img
       onError={() => set(true)}
+      width={342}
+      height={513}
       className="poster"
       loading="lazy"
       alt=""
@@ -812,7 +872,14 @@ function Suggestions({ query }) {
         ? data.items.length
           ? data.items.slice(0, 5).map((x) => (
               <a href={"/title/" + x.id} key={x.id}>
-                {x.title} · {x.year}
+                <Poster x={x} />
+                <span>
+                  {x.title}
+                  <small>
+                    {kind(x)} · {x.year}
+                  </small>
+                </span>
+                <ArrowUpRight />
               </a>
             ))
           : "No matches"
@@ -829,9 +896,10 @@ function Shared({ data, grid, page }) {
       <div
         className="hero shared"
         style={{
-          backgroundImage: first?.poster
-            ? "url(" + img(first.poster, 780) + ")"
-            : "none",
+          backgroundImage:
+            first?.back || first?.poster
+              ? "url(" + img(first.back || first.poster, 1280) + ")"
+              : "none",
         }}
       >
         <div>
@@ -872,87 +940,377 @@ function Pages({ page, more }) {
     </div>
   );
 }
-function Discover({ query, country, options, grid }) {
+function PressMark() {
+  return (
+    <svg
+      className="pressMark"
+      viewBox="0 0 36 36"
+      fill="none"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          d="M18 1v18"
+          transform={"rotate(" + i * 30 + " 18 18)"}
+          stroke="currentColor"
+          strokeWidth="4.5"
+        />
+      ))}
+    </svg>
+  );
+}
+function FeatureTitle({ title }) {
+  const split = title.includes(": ")
+    ? title.indexOf(": ")
+    : title.lastIndexOf(" ");
+  const first = title.slice(0, split),
+    second = title.slice(split + 1).trim();
+  return (
+    <>
+      {split === -1 ? title : first}
+      {split !== -1 && (
+        <>
+          {title[split] === ":" ? ": " : " "}
+          <em>
+            {second}
+            <svg
+              viewBox="0 0 340 22"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M5 15C73 0 217-5 329 11l7 3C219 6 117 7 14 21z"
+              />
+              <path
+                fill="none"
+                stroke="currentColor"
+                d="M6 13Q139-8 338 14M17 20Q189 0 291 13"
+              />
+            </svg>
+          </em>
+        </>
+      )}
+    </>
+  );
+}
+function FeatureReel({ picks, index, setIndex, move }) {
+  const x = picks[index] || picks[0];
+  return (
+    <div className="print">
+      <a
+        className="still"
+        href={"/title/" + x.id}
+        aria-label={"Open " + x.title}
+      >
+        <img
+          key={x.back}
+          className="scene"
+          alt=""
+          width="1280"
+          height="720"
+          src={img(x.back, 1280)}
+          srcSet={img(x.back, 780) + " 780w, " + img(x.back, 1280) + " 1280w"}
+          sizes="(max-width: 720px) 92vw, 50vw"
+          fetchpriority="high"
+        />
+      </a>
+      {picks.length > 1 && (
+        <>
+          <div className="frameNav">
+            <button aria-label="Previous feature" onClick={() => move(-1)}>
+              <ArrowLeft />
+            </button>
+            <span>
+              {String(index + 1).padStart(2, "0")} <i>/</i>{" "}
+              {String(picks.length).padStart(2, "0")}
+            </span>
+            <button aria-label="Next feature" onClick={() => move(1)}>
+              <ArrowRight />
+            </button>
+          </div>
+          <div className="reel">
+            <div>
+              {picks.map((pick, i) => (
+                <button
+                  key={pick.id}
+                  title={pick.title}
+                  aria-label={"Show " + pick.title}
+                  aria-pressed={i === index}
+                  onClick={() => setIndex(i)}
+                >
+                  <img
+                    alt=""
+                    width="110"
+                    height="65"
+                    src={img(pick.back, 300)}
+                    loading="lazy"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+function Spotlight({ picks, show, save, lib }) {
+  const [index, setIndex] = useState(0);
+  const touch = useRef(null);
+  const x = picks[index] || picks[0];
+  const saved = !!lib.items[x.id]?.saved;
+  const move = (delta) =>
+    setIndex((index + delta + picks.length) % picks.length);
+  return (
+    <section
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touch.current = e.touches.length === 1 ? [t.clientX, t.clientY] : null;
+      }}
+      onTouchEnd={(e) => {
+        if (!touch.current) return;
+        const [x, y] = touch.current;
+        touch.current = null;
+        const t = e.changedTouches[0],
+          dx = t.clientX - x;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(t.clientY - y))
+          move(dx < 0 ? 1 : -1);
+      }}
+      className="hero spotlight"
+      aria-label={brand + " spotlight"}
+      aria-roledescription="carousel"
+    >
+      <FeatureReel {...{ picks, index, setIndex, move }} />
+      <div className="spotContent" aria-live="polite" aria-atomic="true">
+        <div className="overline">
+          <PressMark /> Editor’s pick
+        </div>
+        <h1 className={x.title.length > 16 ? "longTitle" : ""}>
+          <a href={"/title/" + x.id}>
+            <FeatureTitle title={x.title} />
+          </a>
+        </h1>
+        <Facts x={x} />
+        <p>{x.note}</p>
+        <div className="heroActions">
+          {x.trailer && (
+            <button
+              className="primary"
+              onClick={() => show({ trailer: x.trailer })}
+            >
+              <Play fill="currentColor" />
+              Play trailer
+            </button>
+          )}
+
+          <button
+            className="glass favorite"
+            aria-label={"Save " + x.title + " from spotlight"}
+            title={saved ? "Remove from saved" : "Save for later"}
+            aria-pressed={saved}
+            onClick={() =>
+              save(
+                x,
+                { saved: !saved },
+                saved ? "Removed from saved" : "Saved for later",
+              )
+            }
+          >
+            <Bookmark fill={saved ? "currentColor" : "none"} />
+            {saved ? "Saved" : "Save"}
+          </button>
+          <a className="readLink" href={"/title/" + x.id}>
+            Details <ArrowUpRight />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function duration(x) {
+  if (x.runtime)
+    return [
+      x.runtime >= 60 ? Math.floor(x.runtime / 60) + "h" : "",
+      x.runtime % 60 ? (x.runtime % 60) + "m" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  if (x.seasons) return x.seasons + (x.seasons === 1 ? " season" : " seasons");
+  return kind(x);
+}
+function Facts({ x }) {
+  const parts = [
+    x.year,
+    duration(x),
+    ...x.genres.slice(0, 2).map((g) => (g === 878 ? "Sci-Fi" : genres[g])),
+  ].filter(Boolean);
+  return (
+    <div className="facts">
+      {parts.map((part, i) => (
+        <span key={i}>{part}</span>
+      ))}
+    </div>
+  );
+}
+
+function Discover({ query, country, options, grid, show, save, lib, refresh }) {
   const p = new URLSearchParams(location.search);
   const page = Number(p.get("page")) || 1;
+  const selected = p.get("type") || "";
+  const free = p.get("free") === "1";
+  const count = ["platform", "year", "genre"].filter((k) => p.get(k)).length;
+  const plain = !query && !count && !selected && !free;
+  const [expanded, setExpanded] = useState(!!count);
+  const featured = plain && page === 1;
+  const spot = useData(featured ? "spotlight" : null);
   p.set("country", country);
-  const { data, error } = useData("search?" + p, query ? 300 : 0);
-  const x = data?.items.find((x) => x.back);
+  const { data, error } = useData("search?" + p, query ? 350 : 0);
   function set(k, v) {
     p.delete("page");
     p.delete("country");
     v ? p.set(k, v) : p.delete(k);
-    location.href = "/?" + p;
+    history.replaceState(null, "", "/?" + p);
+    refresh();
+    window.scrollTo(0, 0);
   }
   function select(key, label, arr) {
     return (
-      <select
-        aria-label={label}
-        value={p.get(key) || ""}
-        onChange={(e) => set(key, e.target.value)}
-      >
-        <option value="">{label}</option>
-        {arr.map(([v, n]) => (
-          <option key={v} value={v}>
-            {n}
-          </option>
-        ))}
-      </select>
+      <label className="filterSelect">
+        <select
+          aria-label={label}
+          value={p.get(key) || ""}
+          onChange={(e) => set(key, e.target.value)}
+        >
+          <option value="">{label}</option>
+          {arr.map(([v, n]) => (
+            <option key={v} value={v}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
     );
   }
-  const plain =
-    page === 1 &&
-    !query &&
-    !["genre", "platform", "type", "year"].some((k) => p.get(k));
+  const waiting = featured && !spot.data && !spot.error;
   useEffect(() => {
-    if (data && history.state?.y) {
+    if (data && !waiting && history.state?.y) {
       scrollTo(0, history.state.y);
       history.replaceState(null, "");
     }
-  }, [data]);
+  }, [data, waiting]);
   useEffect(() => {
-    const save = () => history.replaceState({ y: scrollY }, "");
-    window.addEventListener("pagehide", save);
-    return () => window.removeEventListener("pagehide", save);
+    const saveScroll = () => history.replaceState({ y: scrollY }, "");
+    window.addEventListener("pagehide", saveScroll);
+    return () => window.removeEventListener("pagehide", saveScroll);
   }, []);
   return (
     <>
+      {featured &&
+        (waiting ? (
+          <div className="spotPlaceholder" aria-label="Loading spotlight" />
+        ) : spot.data?.length > 0 ? (
+          <Spotlight picks={spot.data} show={show} save={save} lib={lib} />
+        ) : null)}
+      <div className="toolbar">
+        <h2>
+          {query ? (
+            <>
+              <Search />
+              Search results
+            </>
+          ) : free ? (
+            <>
+              <Ticket />
+              Free to watch
+            </>
+          ) : plain ? (
+            <>
+              Trending now
+              <svg
+                aria-hidden="true"
+                className="trendMark"
+                fill="none"
+                viewBox="0 0 48 30"
+              >
+                <path
+                  d="M2 27L16 13 23 21 43 4 M28 6Q33 6 44 3L42 18"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </>
+          ) : (
+            <>
+              <Compass />
+              Discover
+            </>
+          )}
+        </h2>
+        <div className="types" role="group" aria-label="Type">
+          {[
+            ["", "All"],
+            ["movie", "Movies"],
+            ["tv", "TV shows"],
+            ["doc", "Documentaries"],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              aria-pressed={selected === key}
+              onClick={() => set("type", key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="tools">
+          <button
+            className="freeToggle"
+            aria-pressed={free}
+            onClick={() => set("free", free ? "" : "1")}
+            aria-label="Free to watch"
+          >
+            <span />
+            {free ? (
+              <>
+                Free<span className="desktop"> only</span>
+                <Check />
+              </>
+            ) : (
+              <>
+                Free<span className="desktop"> to watch</span>
+              </>
+            )}
+          </button>
+          <button
+            className="filterButton"
+            aria-label="Filters"
+            aria-expanded={expanded}
+            aria-controls="filterPanel"
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <SlidersHorizontal />
+            <span className="desktop">Filters</span>
+            {count || null}
+          </button>
+        </div>
+      </div>
       {options.error && (
         <p role="alert">
           Country and platform filters are temporarily unavailable.
         </p>
       )}
-      {plain && x && (
-        <div
-          className="hero"
-          style={{
-            backgroundImage:
-              "url(" + img(x.back, innerWidth < 720 ? 780 : 1280) + ")",
-          }}
-        >
-          <div>
-            <small>
-              Spotlight &nbsp; / &nbsp; {kind(x)} · {x.year}
-            </small>
-            <h1>{x.title}</h1>
-            <p>{x.summary}</p>
-            <a className="btn primary" href={"/title/" + x.id}>
-              View title ↗
-            </a>
-          </div>
-        </div>
-      )}
-      <div className="row">
-        <h2>{query ? "Search results" : plain ? "Popular now" : "Discover"}</h2>
-        {!plain && <a href="/">Clear filters</a>}
-      </div>
-      <div className="filters">
-        {select("type", "All types", [
-          ["movie", "Movies"],
-          ["tv", "TV shows"],
-          ["doc", "Documentaries"],
-        ])}
-        {select("genre", "All genres", Object.entries(genres))}
+      <div className="filters" id="filterPanel" hidden={!expanded}>
+        {select(
+          "genre",
+          "All genres",
+          Object.entries(genres).sort((a, b) => a[1].localeCompare(b[1])),
+        )}
         {select(
           "year",
           "Any year",
@@ -962,6 +1320,7 @@ function Discover({ query, country, options, grid }) {
           }),
         )}
         {select("platform", "All platforms", options.data?.providers || [])}
+        <a href="/">Reset all</a>
       </div>
       {data ? (
         <>
@@ -969,7 +1328,9 @@ function Discover({ query, country, options, grid }) {
             data.items,
             data.more
               ? "No matches on this page. Try the next page."
-              : "No matches. Try fewer filters.",
+              : free
+                ? "No free matches listed here. Try another country or change your filters."
+                : "No matches. Try fewer filters.",
           )}
           <Pages page={page} more={data.more} />
         </>

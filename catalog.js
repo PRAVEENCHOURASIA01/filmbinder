@@ -72,10 +72,12 @@ export async function browse({
   genre = "",
   year = "",
   platform = "",
+  free = "",
   page = "1",
 }) {
   region(country);
   if (
+    !["", "1"].includes(free) ||
     !["", "movie", "tv", "doc"].includes(type) ||
     ![genre, year, platform, page].every(
       (x) => typeof x === "string" && /^\d{0,6}$/.test(x),
@@ -89,6 +91,15 @@ export async function browse({
   const genres = [
     ...new Set([type === "doc" ? 99 : 0, +genre].filter(Boolean)),
   ];
+  if (!q && !type && !genres.length && !year && !platform && !free) {
+    const data = await request("trending/all/week", { page });
+    return {
+      more: +page < Math.min(500, data.total_pages),
+      items: data.results
+        .filter((d) => !d.adult && ["movie", "tv"].includes(d.media_type))
+        .map((d) => card(d.media_type, d)),
+    };
+  }
   const batches = await Promise.all(
     (type && type !== "doc" ? [type] : ["movie", "tv"]).map(async (t) => {
       let params = { page };
@@ -98,33 +109,38 @@ export async function browse({
       if (q) params.query = q;
       else {
         if (genres.length) params.with_genres = genres.join(",");
-        if (platform)
-          Object.assign(params, {
-            watch_region: country || "IN",
-            with_watch_providers: platform,
-          });
+        if (platform || free) params.watch_region = region(country);
+        if (platform) params.with_watch_providers = platform;
+        if (free) params.with_watch_monetization_types = "free|ads";
       }
       const data = await request((q ? "search/" : "discover/") + t, params);
       let items = data.results.filter(
         (d) =>
           !d.adult && (!q || genres.every((g) => d.genre_ids?.includes(g))),
       );
-      if (q && platform) {
-        const filtered = [];
-        for (let i = 0; i < items.length; i += 4) {
+      if (q && (platform || free)) {
+        // TMDB search doesn't accept watch filters. Check the offer and price
+        // on the same provider, keeping search relevance across parallel calls.
+        const matched = new Set();
+        for (let i = 0; i < items.length; i += 3) {
           await Promise.all(
-            items.slice(i, i + 4).map(async (d) => {
+            items.slice(i, i + 3).map(async (d) => {
               const w = await request(t + "/" + d.id + "/watch/providers");
+              const offers = groups(w.results?.[region(country)]);
               if (
-                groups(w.results?.[country || "IN"]).some((g) =>
-                  g.items.some((p) => p.provider_id === +platform),
+                offers.some(
+                  (g) =>
+                    (!free || g.label === "Free") &&
+                    g.items.some(
+                      (p) => !platform || p.provider_id === +platform,
+                    ),
                 )
               )
-                filtered.push(d);
+                matched.add(d.id);
             }),
           );
         }
-        items = filtered;
+        items = items.filter((d) => matched.has(d.id));
       }
       return {
         more: +page < Math.min(500, data.total_pages),
@@ -151,7 +167,15 @@ function groups(w) {
       label,
       items: [
         ...new Map(
-          keys.flatMap((k) => (w?.[k] || []).map((i) => [i.provider_id, i])),
+          keys
+            .slice()
+            .reverse()
+            .flatMap((k) =>
+              (w?.[k] || []).map((i) => [
+                i.provider_id,
+                { ...i, withAds: k === "ads" },
+              ]),
+            ),
         ).values(),
       ],
     }))
@@ -177,6 +201,7 @@ export async function detail(id, country, includeRating = true) {
   );
   return {
     ...card(t, d),
+    language: d.original_language,
     cast: d.credits?.cast?.slice(0, 8).map((x) => x.name),
     runtime: d.runtime,
     seasons: d.number_of_seasons,
@@ -186,4 +211,51 @@ export async function detail(id, country, includeRating = true) {
     groups: groups(watch),
     link: watch?.link,
   };
+}
+
+// Editorial selection by TMDB ID. Resolve the actual artwork, credits and videos
+// from the same cache as title pages. Skip missing titles independently.
+const selection = {
+  "movie-693134":
+    "Watch the sand ripple before a worm surfaces. Denis Villeneuve makes the desert feel as deep as an ocean.",
+  "tv-95396":
+    "In this office, nobody takes work home. Even the memories stay behind when the elevator doors close.",
+  "movie-579974":
+    "Come for the rescue under a burning bridge. Stay for a dance-off that feels like a declaration of war.",
+  "movie-157336":
+    "Listen for the ticking on the water planet. Every second costs Cooper time with his daughter back home.",
+  "movie-129":
+    "A bathhouse for spirits, a girl who must remember her name, and a quiet train ride across the sea.",
+};
+export async function spotlight() {
+  const resolved = await Promise.allSettled(
+    Object.keys(selection).map((id) => detail(id, undefined, false)),
+  );
+  return resolved
+    .filter((r) => r.status === "fulfilled" && r.value.back)
+    .map(({ value }) => {
+      const {
+        id,
+        title,
+        genres,
+        year,
+        runtime,
+        seasons,
+        trailer,
+        back,
+        poster,
+      } = value;
+      return {
+        id,
+        title,
+        genres,
+        year,
+        runtime,
+        seasons,
+        trailer,
+        back,
+        poster,
+        note: selection[id],
+      };
+    });
 }

@@ -1,9 +1,11 @@
 import express from "express";
+import compression from "compression";
+import { setTimeout as delay } from "node:timers/promises";
 import { rateLimit } from "express-rate-limit";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { browse, options, detail, valid, fail } from "./catalog.js";
+import { browse, options, detail, valid, fail, spotlight } from "./catalog.js";
 import pkg from "./package.json" with { type: "json" };
 const app = express();
 const dir = process.env.DATA_DIR || "data";
@@ -27,6 +29,7 @@ function clean(s, max) {
   return s.trim();
 }
 app.disable("x-powered-by");
+app.use(compression());
 if (process.env.PROXY_HOPS)
   app.set("trust proxy", Number(process.env.PROXY_HOPS));
 app.use((req, res, next) => {
@@ -49,6 +52,7 @@ app.use(["/api", "/s", "/title"], limit(120));
 app.get("/api/options", async (req, res) =>
   res.json(await options(req.query.country)),
 );
+app.get("/api/spotlight", async (req, res) => res.json(await spotlight()));
 app.get("/api/search", limit(60), async (req, res) =>
   res.json(await browse(req.query)),
 );
@@ -80,12 +84,12 @@ app.get("/api/cards", async (req, res) => {
   res.json(
     await Promise.all(
       ids.map(async (id) => {
-        const { title, year, poster, genres } = await detail(
+        const { title, year, poster, genres, back } = await detail(
           id,
           undefined,
           false,
         );
-        return { id, title, year, poster, genres };
+        return { id, title, year, poster, genres, back };
       }),
     ),
   );
@@ -119,7 +123,22 @@ app.get(/.*/, async (req, res) => {
         image = "https://image.tmdb.org/t/p/w780" + (d.back || d.poster);
     } catch {}
   }
-  const html = readFileSync("dist/index.html", "utf8");
+  let html = readFileSync("dist/index.html", "utf8");
+  if (req.path === "/") {
+    html = html.replace("<body>", '<body class="journal">');
+    if (!Object.keys(req.query).length) {
+      res.set("Link", "</api/spotlight>; rel=preload; as=fetch; crossorigin");
+      // Reuse cached TMDB results. A slow upstream must not delay the app shell.
+      const [cover] = await Promise.race([spotlight(), delay(60, [])]);
+      if (cover?.back) {
+        const file = escape(cover.back);
+        const sizes = "(max-width: 720px) 92vw, 50vw";
+        const cdn = "https://image.tmdb.org/t/p";
+        const preload = `<link rel="preload" as="image" fetchpriority="high" imagesizes="${sizes}" imagesrcset="${cdn}/w780${file} 780w, ${cdn}/w1280${file} 1280w" />`;
+        html = html.replace("</head>", () => preload + "</head>");
+      }
+    }
+  }
   res
     .type("html")
     .send(
@@ -133,16 +152,14 @@ app.get(/.*/, async (req, res) => {
     );
 });
 app.use((e, req, res, next) =>
-  res
-    .status(e.status || 502)
-    .json({
-      error:
-        e.status === 400 && !e.type
-          ? e.message
-          : e.status === 404
-            ? "Page unavailable"
-            : "Service unavailable. Please try again.",
-    }),
+  res.status(e.status || 502).json({
+    error:
+      e.status === 400 && !e.type
+        ? e.message
+        : e.status === 404
+          ? "Page unavailable"
+          : "Service unavailable. Please try again.",
+  }),
 );
 export default app;
 if (import.meta.main)

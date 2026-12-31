@@ -32,6 +32,12 @@ Browser storage keeps title summaries by media type and ID, votes, watched and s
 
 SQLite stores only public snapshots with random identifiers, up to 100 unique title IDs and either a collection name or a review of up to 500 characters. Edits to the private library do not update shared copies. Links remain readable until removed by the operator. For a takedown, back up the database and delete the matching row from the shares table by its UUID. Shares are unlisted and marked noindex. Requests have per-IP limits, including six publications per minute. Input checks reject markup and common link patterns. These controls do not guarantee content moderation. Run one instance and keep its disk persistent.
 
+## Discovery and viewing
+
+The home spread pairs a handpicked film or show with a short editorial note and a filmstrip. Edit the selection by TMDB ID in catalog.js. Pick a frame, swipe or use the arrow buttons. The grid uses weekly trends by default. The free filter covers free and ad-supported offers for the current country. Combined search and provider filters are checked per results page. If the page is empty, later pages may still contain matches.
+
+Every title includes an [FMHY video directory](https://fmhy.net/video) link under Where to watch. This external directory is separate from confirmed provider listings. FilmBinder does not scrape it or verify the licensing of each destination. A separate expandable list points to selected services, including Plex, Tubi, Pluto TV and Hoopla where supported, the Internet Archive film collection, and official YouTube channels. Some services require a library card or may show paid content as well. Catalog links in src/freeCatalogs.js are searches or browsing shortcuts. They never count as a match for the free filter.
+
 ## Verification
 
 ```sh
@@ -72,6 +78,6 @@ films.example.com {
 
 ## Data and licensing
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB supplies artwork, credits, genres and trailer references. [TMDB developer access](https://developer.themoviedb.org/docs/faq) is for attributed noncommercial use. Respect [changing request limits and 429 responses](https://developer.themoviedb.org/docs/rate-limiting). JustWatch supplies availability via [TMDB watch providers](https://developer.themoviedb.org/reference/movie-watch-providers). Each provider opens the same regional TMDB offer page for that title. This feed does not provide provider-specific playback URLs. Only reported free and ad-supported offers appear. No independent Internet Archive or YouTube full-film search is performed. Trailers use YouTube embeds and may be region-restricted.
+This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB supplies artwork, credits, genres and trailer references. [TMDB developer access](https://developer.themoviedb.org/docs/faq) is for attributed noncommercial use. Respect [changing request limits and 429 responses](https://developer.themoviedb.org/docs/rate-limiting). JustWatch supplies availability via [TMDB watch providers](https://developer.themoviedb.org/reference/movie-watch-providers). The feed provides a regional TMDB offer page for each title. Selected free providers open their own title search when supported. Other offers link to the regional page. Trailers use YouTube embeds and may be region-restricted.
 
 [OMDb](https://www.omdbapi.com/) lists CC BY-NC 4.0 and a [1,000 request daily free quota](https://www.omdbapi.com/apikey.aspx). Review [the terms](https://www.omdbapi.com/legal.htm) and obtain appropriate permissions before public or commercial operation. Do not assume a developer key grants commercial rights.
