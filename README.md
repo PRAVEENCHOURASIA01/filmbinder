@@ -1,203 +1,77 @@
-# 🎬 MovieBase
+# FilmBinder
 
-> A modern, sleek, local-first movie and TV tracking web application built with React, Vite, and Tailwind CSS. Explore trending titles, search through TMDB's vast cinematic database, curate your personalized Watchlist, Watched, and Favorites collections, and share your taste with custom unlisted links.
+Your movies. Your shows. One place.
 
----
+Discover movies, series and documentaries. Keep a private library in your browser and publish individual reviews or collections as unlisted snapshots. Anyone with a link can read it. No account is required.
 
-## 📑 Table of Contents
-- [✨ Key Features](#-key-features)
-- [🏗️ Architecture & Technical Highlights](#️-architecture--technical-highlights)
-- [🛠️ Tech Stack](#️-tech-stack)
-- [🔌 APIs & Backend Services](#-apis--backend-services)
-- [📁 Project Structure](#-project-structure)
-- [🚀 Getting Started](#-getting-started)
-- [⚙️ Environment Variables](#️-environment-variables)
-- [📦 Data Flow & Offline Capabilities](#-data-flow--offline-capabilities)
-- [🚢 Deployment](#-deployment)
+## Local setup
 
----
+Use Node 24.9+ or 26 with npm. From the repository root run
 
-## ✨ Key Features
-
-- **🔥 Explore & Discover**: Real-time trending movies and multi-search support (Movies & TV shows) powered by The Movie Database (TMDB).
-- **⚡ Debounced Live Search**: Rapid, responsive search experience with request cancellation handling to eliminate race conditions and reduce redundant API calls.
-- **🎥 Deep Movie Details & Trailers**: Interactive modals displaying synopses, genres, runtimes, cast, crew/directors, user ratings, and embedded YouTube trailers.
-- **💾 Local-First Storage (IndexedDB)**: Instant writes and reads with zero server latency. Works 100% offline and preserves user collections directly in the browser.
-- **🔄 Zero-Friction Migration**: Automatic seamless migration from legacy `localStorage` to structured `IndexedDB` on first launch.
-- **🔐 Google Identity Services (OAuth 2.0)**: Lightweight client-side Google authentication using Google Identity Services (GIS) with active account switching and profile integration.
-- **🌐 Cloud Snapshot Sharing**: Publish unlisted, high-entropy 128-bit cryptographic shareable links powered by serverless Upstash Redis REST API. Friends can view your public profile even when you are offline.
-- **💾 Backup & Restore**: Full JSON export and import capabilities for complete data ownership and portable library migration.
-- **🎨 Cinematic Aesthetic**: Dark-mode-first glassmorphic UI styled with Tailwind CSS, custom animations, accessible dialog modals, and responsive movie grids.
-
----
-
-## 🏗️ Architecture & Technical Highlights
-
-1. **Local-First Paradigm**:
-   - The primary source of truth for user lists and ratings is client-side **IndexedDB** (`moviebase_db`), providing resilient persistence, offline support, and zero loading delays.
-   - Decoupled from traditional server downtime or cold starts.
-
-2. **Serverless Snapshot Sharing Pattern**:
-   - Instead of exposing heavy SQL databases to public reads, shared profiles are serialized into sanitized JSON snapshots and saved to **Upstash Redis** via HTTPS REST commands.
-   - Fast global edge reads, private-by-default tokenization, and instant revocability.
-
-3. **In-Memory Caching & Stale-While-Revalidate**:
-   - TMDB queries and trending requests utilize an in-memory TTL cache (5-minute window) to prevent rate-limiting and accelerate navigation.
-
-4. **Code Splitting & Route Suspense**:
-   - All major routes (`Home`, `Profile`, `SharedProfile`, `PublicProfile`, `NotFound`) are lazy-loaded via `React.lazy()` and wrapped in `Suspense` with custom skeleton loaders to ensure minimal initial bundle size.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend Core**: [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Routing**: [React Router v6](https://reactrouter.com/) (Declarative Client-side Routing)
-- **Styling**: [Tailwind CSS 3](https://tailwindcss.com/) + PostCSS + Autoprefixer
-- **State Management**: React Context (`AuthContext`, `ToastContext`) + Custom Hooks (`useMovies`, `useSearch`, `useAuth`, `useToast`)
-- **Local Persistence**: IndexedDB (Native Web API with Promise-based transactions) + `localStorage` fallback
-- **Cloud Snapshot Store**: [Upstash Redis](https://upstash.com/) (Serverless REST API)
-- **Authentication**: Google Identity Services (GIS OAuth 2.0 Client Flow) & Supabase Auth (Hybrid Support)
-- **Data Source**: [TMDB API (The Movie Database)](https://www.themoviedb.org/documentation/api)
-
----
-
-## 🔌 APIs & Backend Services
-
-| Service | Protocol / Client | Purpose |
-| :--- | :--- | :--- |
-| **The Movie Database (TMDB)** | REST API (v3) | Trending media, multi-search (movies/shows), credits, cast, and video trailer endpoints. |
-| **Upstash Redis** | Serverless REST API | Low-latency key-value store for unlisted public collection snapshots (`mb_<token>`). |
-| **Google Identity Services** | OAuth 2.0 Web SDK | Lightweight single sign-on (SSO) popup authentication and profile retrieval. |
-| **Supabase (Optional/Hybrid)** | `@supabase/supabase-js` | PostgreSQL schema, Row Level Security (RLS), and analytics telemetry tracking. |
-
----
-
-## 📁 Project Structure
-
-```text
-moviebase/
-├── public/                 # Static assets
-├── src/
-│   ├── components/         # Reusable presentation & layout components
-│   │   ├── ui/             # Atomic UI kit (Button, Modal, Badge, Toast, etc.)
-│   │   ├── AuthModal.jsx   # Google OAuth authentication dialog
-│   │   ├── MovieCard.jsx   # Poster card with hover interactions & quick actions
-│   │   ├── MovieDetailModal.jsx # Rich movie details, cast, and trailer view
-│   │   ├── MovieGrid.jsx   # Responsive grid layout with loading skeletons
-│   │   ├── Navbar.jsx      # Global sticky navigation with glassmorphism
-│   │   ├── ProfileHeader.jsx # User stats, identity banner, and actions
-│   │   └── SearchBar.jsx   # Debounced search input with clear actions
-│   ├── config/             # Environment, TMDB, and Supabase client configs
-│   ├── context/            # React Contexts (AuthContext, ToastContext)
-│   ├── hooks/              # Custom hooks (useMovies, useSearch, useAuth, etc.)
-│   ├── lib/                # Shared enums, constants, rating scores, routes
-│   ├── pages/              # Lazy-loaded page views
-│   │   ├── Home.jsx        # Trending feed & search exploration
-│   │   ├── Profile.jsx     # Personal library management & sharing controls
-│   │   ├── SharedProfile.jsx # Public shared snapshot page
-│   │   └── NotFound.jsx    # 404 handler
-│   ├── services/
-│   │   ├── api/            # TMDB API wrappers with in-memory caching
-│   │   ├── backend/        # Redis snapshots & Supabase analytics/auth services
-│   │   └── storage/        # IndexedDB engine & localStorage legacy handler
-│   ├── utils/              # Data formatting and sanitization helpers
-│   ├── App.jsx             # Router and global provider wrapper
-│   └── main.jsx            # Application entry point
-├── supabase/               # SQL schema definitions and RLS policies
-├── tailwind.config.js      # Custom theme colors and layout extensions
-├── vite.config.js          # Build configuration and path aliases (@/*)
-└── package.json
+```sh
+npm ci
+cp -n .env.example .env
 ```
 
----
+Set TMDB_KEY to a [TMDB v3 API key](https://www.themoviedb.org/settings/api) and OMDB_KEY to an activated [OMDb key](https://www.omdbapi.com/apikey.aspx). Keep both server-side. Never prefix them with VITE_. Run `npm run dev` and visit http://localhost:3000. This builds once and starts Express. Rebuild after editing the frontend. Restart after changing environment variables or server code.
 
-## 🚀 Getting Started
+| Variable | Default | Purpose |
+|---|---|---|
+| TMDB_KEY | unset | Required for discovery, details, shared title cards, trailers and regional availability |
+| OMDB_KEY | unset | IMDb rating lookup. Missing or exhausted access shows unavailable |
+| HOST | 127.0.0.1 | Bind address. The Docker image uses 0.0.0.0 |
+| PORT | 3000 | HTTP port |
+| DATA_DIR | data | Persistent directory containing shares.db |
+| PROXY_HOPS | unset | Set to 1 only behind one trusted reverse proxy that overwrites forwarding headers, with no direct public access |
 
-### Prerequisites
-- Node.js (v18.0.0 or higher recommended)
-- npm, pnpm, or yarn
+## How it works
 
-### Installation
+React and Vite build static assets. Express serves the app, public preview metadata and a same-origin API. TMDB responses are cached in memory for 15 minutes and OMDb responses for 24 hours within a 1,000-entry process cache. The app requests ratings on title pages only. Changing package.json displayName updates the runtime brand. npm requires a separate lowercase package identifier.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/moviebase.git
-   cd moviebase
-   ```
+Browser storage keeps title summaries by media type and ID, votes, watched and saved flags, reviews and named lists. Library → Export backup downloads JSON. Restore replaces the current library after confirmation. There is no account sync or automatic import from earlier versions. Export before changing domains or clearing site data.
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+SQLite stores only public snapshots with random identifiers, up to 100 unique title IDs and either a collection name or a review of up to 500 characters. Edits to the private library do not update shared copies. Links remain readable until removed by the operator. For a takedown, back up the database and delete the matching row from the shares table by its UUID. Shares are unlisted and marked noindex. Requests have per-IP limits, including six publications per minute. Input checks reject markup and common link patterns. These controls do not guarantee content moderation. Run one instance and keep its disk persistent.
 
-3. **Configure Environment Variables**:
-   Create a `.env` file in the root directory based on `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Fill in your API credentials (see [Environment Variables](#️-environment-variables)).
+## Verification
 
-4. **Run development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-5. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
----
-
-## ⚙️ Environment Variables
-
-Create a `.env` file in the root directory with the following configuration:
-
-```env
-# TMDB API Key (Required for movie search and trending catalog)
-VITE_TMDB_API_KEY=your_tmdb_api_key_here
-
-# Upstash Redis (Required for public snapshot sharing)
-VITE_UPSTASH_REDIS_REST_URL=https://your-upstash-instance.upstash.io
-VITE_UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token_here
-
-# Google OAuth 2.0 Client ID (Optional / Recommended for Google Login)
-VITE_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
-
-# Supabase Credentials (Optional for analytics / backend sync)
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```sh
+npm run lint
+npm test
+npm run build
+node tests/browser.js
+node --env-file=.env tests/browser.js --live
 ```
 
----
+Browser checks require Google Chrome. They start an ephemeral server with a temporary database and open a second Chrome process for shared pages. The first uses fixtures for deterministic data, the second uses your API quota. With the app running on port 3000, `node tests/live.js` checks provider data, watch page status and the embedded player. Browser screenshots go to the system /tmp folder.
 
-## 📦 Data Flow & Offline Capabilities
+## Deploy on a Linux host with Docker and Caddy
 
-```mermaid
-flowchart TD
-    A[User Action / Browser] --> B[React UI & Custom Hooks]
-    B -->|Search & Trending| C[TMDB API / In-Memory Cache]
-    B -->|Save / Rate / Manage| D[IndexedDB Engine]
-    D -.->|Automatic Migration| E[Legacy LocalStorage]
-    B -->|Export / Import| F[JSON Backup File]
-    B -->|Publish Profile| G[Upstash Redis REST API]
-    G -->|High-Entropy Token| H[Shareable Public Snapshot Link]
-    B -->|Sign In / SSO| I[Google Identity Services]
+1. Copy the checkout to a host with Docker and Caddy installed. Point your domain's DNS to that host and allow inbound TCP ports 80 and 443. Keep 3000 private.
+2. Create .env on the host with only TMDB_KEY and OMDB_KEY. Run the following from the checkout.
+
+```sh
+chmod 600 .env
+docker build -t filmbinder .
+docker volume create filmbinder-data
+docker run -d --name filmbinder --restart unless-stopped \
+  --env-file .env -e PROXY_HOPS=1 \
+  -p 127.0.0.1:3000:3000 -v filmbinder-data:/data filmbinder
+curl -f 'http://127.0.0.1:3000/api/search?q=Interstellar'
 ```
 
-1. **Local Writes**: Adding a movie to *Watchlist*, *Watched*, or *Favorites* writes asynchronously directly to **IndexedDB**, guaranteeing zero UI lag.
-2. **Sharing**: Clicking "Share Profile" packages the user's selected categories into a JSON payload and publishes it to **Upstash Redis** under a unique `mb_<random16byte>` key.
-3. **Reading Shared Profiles**: Any recipient visiting `/share/:token` queries Upstash REST without needing authentication or accessing the owner's client database.
+3. Add this site to /etc/caddy/Caddyfile, replacing the example domain.
 
----
+```caddy
+films.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+```
 
-## 🚢 Deployment
+4. Run `sudo caddy validate --config /etc/caddy/Caddyfile` and `sudo systemctl reload caddy`. Open the HTTPS site, publish a collection and open its URL in a private window. A localhost link only works on the same computer.
+5. Back up the volume regularly using SQLite's backup facility. Keep the same volume when replacing the container. Static hosting or an ephemeral serverless filesystem will not preserve shares.
 
-The application is optimized for deployment on platforms like [Vercel](https://vercel.com/) or [Netlify](https://www.netlify.com/):
+## Data and licensing
 
-1. Push your repository to GitHub.
-2. Import the project into Vercel.
-3. Add your environment variables in the project settings.
-4. Framework preset will automatically detect **Vite**. Run build command `npm run build` and output directory `dist`.
+This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB supplies artwork, credits, genres and trailer references. [TMDB developer access](https://developer.themoviedb.org/docs/faq) is for attributed noncommercial use. Respect [changing request limits and 429 responses](https://developer.themoviedb.org/docs/rate-limiting). JustWatch supplies availability via [TMDB watch providers](https://developer.themoviedb.org/reference/movie-watch-providers). Each provider opens the same regional TMDB offer page for that title. This feed does not provide provider-specific playback URLs. Only reported free and ad-supported offers appear. No independent Internet Archive or YouTube full-film search is performed. Trailers use YouTube embeds and may be region-restricted.
+
+[OMDb](https://www.omdbapi.com/) lists CC BY-NC 4.0 and a [1,000 request daily free quota](https://www.omdbapi.com/apikey.aspx). Review [the terms](https://www.omdbapi.com/legal.htm) and obtain appropriate permissions before public or commercial operation. Do not assume a developer key grants commercial rights.
