@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { freeCatalogs } from "../src/freeCatalogs.js";
+import { offerLink } from "../src/offerLink.js";
 import { browse, detail, spotlight } from "../catalog.js";
 process.env.TMDB_KEY = "test";
 const calls = [];
@@ -68,31 +68,22 @@ test("regional free discovery and strict price/provider intersection", async () 
     ],
   );
 });
-test("service searches are region-aware, safely encoded, and separate from offers", () => {
-  const movie = { title: 'A & B? #1 "special"', id: "movie-5", groups: [] };
-  const providers = [[538], [73], [300], [212]];
-  const us = freeCatalogs(movie, "US", providers);
+test("reported offers keep regional, title-specific links", () => {
+  const title = 'A & B? #1 "special"';
   assert.equal(
-    new URL(us.find((s) => s.provider === 538).href).searchParams.get("query"),
-    movie.title,
+    new URL(offerLink(538, title, "IN")).searchParams.get("query"),
+    title,
   );
   assert.equal(
-    new URL(us.find((s) => s.provider === 300).href).searchParams.get("term"),
-    movie.title,
+    new URL(offerLink(300, title, "US")).searchParams.get("term"),
+    title,
   );
-  assert.ok(us.some((s) => s.name === "Tubi"));
-  assert.ok(us.some((s) => s.name === "Internet Archive"));
-  assert.equal(movie.groups.length, 0);
-  assert.deepEqual(
-    freeCatalogs({ ...movie, id: "tv-5" }, "IN", providers).map((s) => s.name),
-    ["Plex", "Amazon MX Player"],
+  assert.equal(
+    offerLink(73, title, "CA"),
+    "https://tubitv.com/search/" + encodeURIComponent(title),
   );
-  assert.ok(
-    freeCatalogs(movie, "IN").some(
-      (s) => new URL(s.href).hostname === "www.youtube.com",
-    ),
-  );
-  assert.ok(!freeCatalogs(movie, "FR").some((s) => s.provider));
+  assert.equal(offerLink(300, title, "IN"), null);
+  assert.equal(offerLink(123456, title, "US"), null);
 });
 test("weekly feed excludes people and adult content, missing spotlights are skipped", async () => {
   assert.deepEqual(

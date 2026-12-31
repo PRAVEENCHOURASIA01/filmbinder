@@ -79,8 +79,6 @@ nav,
 .offer,
 .offers,
 .fmhy,
-.catalogLinks a,
-.catalogs summary,
 .freeOffers h3 {
   display: flex;
   align-items: center;
@@ -718,7 +716,6 @@ article > button {
   width: 17px;
 }
 .freeOffers,
-.catalogs,
 .fmhy {
   margin: 12px 0;
   border-radius: 14px;
@@ -753,61 +750,19 @@ article > button {
   border-radius: 6px;
 }
 .offer svg:last-child,
-.catalogLinks svg:last-child,
 .fmhy > svg {
   width: 15px;
   color: var(--muted);
   margin-left: auto;
 }
 .offer:hover,
-.fmhy:hover,
-.catalogLinks a:hover {
+.fmhy:hover {
   background: var(--hover);
   color: var(--ink);
   border-color: #666;
 }
-.offer small,
-.catalogLinks small {
+.offer small {
   font-size: 12px;
-}
-.catalogs summary {
-  font-size: 15px;
-  font-weight: 730;
-  list-style: none;
-}
-.catalogs summary::-webkit-details-marker {
-  display: none;
-}
-.catalogs summary svg:first-child {
-  color: var(--green);
-}
-.catalogs summary svg:last-child {
-  margin-left: auto;
-}
-.catalogs[open] summary svg:last-child {
-  transform: rotate(180deg);
-}
-.catalogs p {
-  font-size: 13px;
-  margin: 9px 0 14px;
-  color: var(--muted);
-}
-.catalogLinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.catalogLinks a {
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  background: var(--panel);
-  font-size: 14px;
-  font-weight: 710;
-}
-.catalogLinks svg {
-  width: 17px;
-  color: var(--muted);
 }
 .fmhy {
   gap: 14px;
@@ -1036,13 +991,6 @@ footer summary {
   .tools button {
     padding-inline: 12px;
   }
-  .catalogLinks {
-    grid-template-columns: 1fr 1fr;
-  }
-  .catalogLinks a {
-    gap: 8px;
-    font-size: 13px;
-  }
   .navLinks {
     gap: 20px;
   }
@@ -1087,9 +1035,6 @@ footer summary {
   .columns {
     grid-template-columns: 1.22fr 1fr;
     gap: 4%;
-  }
-  .catalogLinks {
-    grid-template-columns: 1fr;
   }
   .detail {
     grid-template-columns: minmax(166px, 24%) 1fr;
@@ -1260,9 +1205,6 @@ footer summary {
     margin-top: 13px;
     padding-top: 22px;
   }
-  .catalogLinks {
-    grid-template-columns: 1fr 1fr;
-  }
 
   #watch {
     scroll-margin-top: 135px;
@@ -1301,16 +1243,9 @@ footer summary {
   .toolbar h2 {
     font-size: 21px;
   }
-  .catalogs,
   .freeOffers,
   .fmhy {
     padding: 14px;
-  }
-  .catalogLinks a {
-    padding: 10px;
-  }
-  .catalogLinks a > svg:first-child {
-    display: none;
   }
   .fmhy small {
     font-size: 12px;
@@ -1392,9 +1327,6 @@ footer summary {
   }
   .subControls svg {
     width: 16px;
-  }
-  .catalogLinks {
-    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -166,9 +166,7 @@ dialog .row strong {
 .subheader {
   border-color: var(--line);
 }
-.journal
-  .columns
-  :is(.offer, .catalogs, .fmhy, .catalogLinks a, .freeOffers, .directoryIcon),
+.journal .columns :is(.offer, .fmhy, .freeOffers, .directoryIcon),
 .journal .lists a,
 textarea,
 .empty,
@@ -176,7 +174,6 @@ dialog,
 .suggest {
   border-radius: 7px;
 }
-.journal .catalogLinks a,
 .journal .offer,
 .journal .lists a,
 .journal textarea,
@@ -184,7 +181,7 @@ dialog,
   background: var(--field);
   border: 1px solid var(--line);
 }
-.journal :is(.offer, .fmhy, .catalogLinks a, .lists a, .suggest a):hover {
+.journal :is(.offer, .fmhy, .lists a, .suggest a):hover {
   background: var(--hover);
   color: var(--ink);
   border-color: var(--accent);

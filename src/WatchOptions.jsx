@@ -1,45 +1,15 @@
 import React from "react";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Search,
-  Ticket,
-  Youtube,
-  Landmark,
-  Play,
-  Globe2,
-} from "lucide-react";
-import { freeCatalogs } from "./freeCatalogs";
+import { ArrowUpRight, Ticket, Play, Globe2 } from "lucide-react";
+import { offerLink } from "./offerLink";
 
-function SourceIcon({ source }) {
-  const Icon =
-    source.detail === "YouTube"
-      ? Youtube
-      : source.detail === "Film archive" || source.detail === "Library card"
-        ? Landmark
-        : source.detail === "Browse"
-          ? Play
-          : Search;
-  return <Icon aria-hidden="true" />;
-}
-
-export default function WatchOptions({ title, country, providers, region }) {
-  const sources = freeCatalogs(title, country, providers);
+export default function WatchOptions({ title, country, region }) {
   const free = title.groups.find((g) => g.label === "Free");
   const paid = title.groups.filter((g) => g !== free);
-  const other = sources.filter(
-    (s) =>
-      !free?.items.some(
-        (p) => p.provider_id === s.provider && s.detail === "Search",
-      ),
-  );
   function offer(p, isFree) {
-    const source =
-      isFree &&
-      sources.find(
-        (s) => s.provider === p.provider_id && s.detail === "Search",
-      );
-    const href = source?.href || title.link;
+    const source = isFree
+      ? offerLink(p.provider_id, title.title, country)
+      : null;
+    const href = source || title.link;
     const contents = (
       <>
         {p.logo_path ? (
@@ -120,31 +90,6 @@ export default function WatchOptions({ title, country, providers, region }) {
         </span>
         <ArrowUpRight />
       </a>
-      {other.length > 0 && (
-        <details key={country} className="catalogs" open={!title.groups.length}>
-          <summary>
-            <Search />
-            {free ? "Check other free catalogs" : "Check free catalogs"}
-            <ChevronDown />
-          </summary>
-          <p>
-            These services offer free viewing. Availability of this title is
-            unconfirmed.
-          </p>
-          <div className="catalogLinks">
-            {other.map((s) => (
-              <a key={s.name} href={s.href} target="_blank" rel="noreferrer">
-                <SourceIcon source={s} />
-                <span>
-                  {s.name}
-                  <small>{s.detail}</small>
-                </span>
-                <ArrowUpRight />
-              </a>
-            ))}
-          </div>
-        </details>
-      )}
       {paid.map((g) => (
         <div key={g.label} className="paid">
           <h3>{g.label}</h3>

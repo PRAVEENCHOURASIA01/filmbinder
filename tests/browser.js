@@ -121,8 +121,7 @@ for (const width of [390, 1440]) {
     await directory.waitFor();
     assert.equal(await directory.getAttribute("target"), "_blank");
     assert.ok(await directory.isVisible());
-    await p.locator(".catalogs summary").click();
-    assert.ok(await directory.isVisible());
+    assert.equal(await p.locator(".watch details").count(), 0);
     await snap("detail");
     await p.getByText("Trailer", { exact: true }).click();
     await p.waitForSelector("iframe", { state: "attached" });

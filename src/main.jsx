@@ -559,7 +559,6 @@ function App() {
             title={x}
             country={country}
             region={names.of(country)}
-            providers={options.data?.providers}
           />
           <section className="review">
             <h2>

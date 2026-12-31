@@ -45,7 +45,7 @@ The local server uses SQLite and Vercel uses a private Blob store. Both store un
 
 The home spread pairs a handpicked film or show with a short editorial note and a filmstrip. Edit the selection by TMDB ID in catalog.js. Pick a frame, swipe or use the arrow buttons. The grid uses weekly trends by default. The free filter covers free and ad-supported offers for the current country. Combined search and provider filters are checked per results page. If the page is empty, later pages may still contain matches.
 
-Every title includes an [FMHY video directory](https://fmhy.net/video) link under Where to watch. This external directory is separate from confirmed provider listings. FilmBinder does not scrape it or verify the licensing of each destination. A separate expandable list points to selected services, including Plex, Tubi, Pluto TV and Hoopla where supported, the Internet Archive film collection, and official YouTube channels. Some services require a library card or may show paid content as well. Catalog links in src/freeCatalogs.js are searches or browsing shortcuts. They never count as a match for the free filter.
+Every title includes an [FMHY video directory](https://fmhy.net/video) link under Where to watch. This external directory is separate from confirmed provider listings. FilmBinder does not scrape it or verify the licensing of each destination.
 
 ## Verification
 
