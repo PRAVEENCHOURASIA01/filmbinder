@@ -1,0 +1,725 @@
+.journal {
+  --field: #fbfaf57a;
+  --hover: #ece8df;
+  --green: #195b39;
+  --wash: #f0e3d9;
+  --buttonInk: #fffaf4;
+  --paper: #f8f5ec;
+  --ink: #201f1b;
+  --accent: #c3371f;
+  --muted: #595950;
+  --line: #cbc8bc;
+  --panel: #f7f4eb;
+  --mono: "IBM Plex Mono", monospace;
+  --serif: "Fraunces Variable", Georgia, serif;
+  --grain: url("/fiber.svg");
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper) var(--grain);
+}
+.journal :focus-visible,
+.journal .region:focus-within {
+  outline-color: #2362a4;
+}
+.journal header {
+  background: var(--paper) var(--grain);
+  border-bottom: 1px solid var(--line);
+}
+.journal nav {
+  height: 80px;
+}
+.journal .brand {
+  letter-spacing: -1.35px;
+  font-size: 25px;
+  font-weight: 875;
+}
+.journal .brand:hover,
+.journal .navLinks a:hover {
+  color: var(--accent);
+}
+.journal .navLinks a[aria-current]:after {
+  height: 3px;
+}
+.journal .navLinks a {
+  font-weight: 700;
+}
+.journal nav input,
+.journal .filterSelect select {
+  border-color: var(--line);
+  background: var(--field);
+  border-radius: 7px;
+}
+.journal nav form {
+  max-width: 430px;
+}
+.journal nav form > svg,
+.journal nav input::placeholder {
+  color: var(--muted);
+}
+.journal nav input:focus {
+  border-color: var(--ink);
+}
+.journal nav kbd {
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.journal :where(button:not([aria-pressed="true"])):hover,
+.journal .btn:hover,
+.journal select:hover {
+  color: var(--ink);
+  background: var(--hover);
+  border-color: #88857a;
+}
+.journal button,
+.journal .btn {
+  border-radius: 7px;
+}
+.journal aside {
+  background: #292823;
+  color: #fffaf2;
+}
+.journal aside button {
+  color: #ff9a82;
+}
+.journal .loading,
+.journal .spotPlaceholder {
+  animation-name: paperFade;
+}
+@keyframes paperFade {
+  to {
+    background-color: var(--hover);
+  }
+}
+.spotlight,
+.spotPlaceholder {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 41% 54%;
+  gap: 5%;
+  min-height: clamp(490px, 38vw, 635px);
+  padding: clamp(48px, 4vw, 70px) 0 clamp(40px, 3.3vw, 56px);
+  border-bottom: 1px solid #827f73;
+}
+.spotContent {
+  grid-area: 1/1;
+  min-width: 0;
+  container-type: inline-size;
+}
+.spotContent .overline {
+  font: 500 13px/1.25 var(--mono);
+  letter-spacing: 0.13em;
+  color: var(--accent);
+  gap: 10px;
+}
+.pressMark {
+  width: 24px;
+  height: 24px;
+}
+.spotContent h1 {
+  margin: 21px 0 30px;
+  font: 560 18.3cqw/0.98 var(--serif);
+  font-variation-settings: "opsz" 100;
+  letter-spacing: -0.027em;
+  word-spacing: 0.07em;
+  text-wrap: balance;
+}
+.spotContent h1.longTitle {
+  font-size: 14cqw;
+}
+.spotContent h1 a:hover {
+  color: var(--ink);
+}
+.spotContent h1 em {
+  position: relative;
+  display: block;
+  width: fit-content;
+  letter-spacing: -0.036em;
+  font-weight: 520;
+  word-spacing: 0.055em;
+}
+.spotContent h1 em svg {
+  position: absolute;
+  bottom: -0.13em;
+  left: 1%;
+  width: 102%;
+  height: 0.185em;
+  color: #d74b33;
+  transform: rotate(-1.3deg);
+}
+.spotContent .facts {
+  color: var(--ink);
+  gap: 6px 12px;
+  font: 500 13px var(--mono);
+}
+.spotContent .facts span {
+  gap: 12px;
+}
+.spotContent .facts span + span:before {
+  background: var(--accent);
+  width: 4px;
+  height: 4px;
+}
+.spotContent p {
+  font-size: clamp(14px, 1.12vw, 17px);
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 48ch;
+  font-weight: 510;
+  margin: 15px 0 24px;
+  text-wrap: pretty;
+}
+.heroActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.heroActions button {
+  background: none;
+  min-height: 48px;
+  border: 1px solid #908d82;
+  padding: 12px 21px;
+  font-size: 15px;
+}
+.heroActions button svg {
+  width: 18px;
+}
+.heroActions .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--buttonInk);
+}
+.heroActions .primary svg {
+  width: 15px;
+}
+.journal .heroActions .primary:hover {
+  background: var(--accent);
+  filter: brightness(0.91);
+  border-color: #9c2917;
+  color: var(--buttonInk);
+}
+.journal .heroActions .favorite[aria-pressed="true"] {
+  background: #eaddd0;
+  color: #992d1a;
+  border-color: #b87362;
+}
+.readLink {
+  padding: 12px 6px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 760;
+}
+.readLink svg {
+  width: 17px;
+}
+.print {
+  position: relative;
+  grid-area: 1/2;
+  min-width: 0;
+  margin: 0 1.75% 0 0;
+  align-self: center;
+  container-type: inline-size;
+}
+.still {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  padding: 1.55%;
+  background: #fffcf4 var(--grain);
+  transform: rotate(1.6deg);
+  box-shadow:
+    0 1px 2px #2b1c0c36,
+    0 6px 13px #39291426,
+    0 20px 27px -14px #271d1033;
+}
+.still:after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4.6%;
+  left: 35%;
+  width: 30%;
+  height: 10%;
+  background:
+    repeating-linear-gradient(0deg, #ffffff18 0 1px, transparent 1px 3px),
+    var(--grain), #dcc89bc2;
+  box-shadow: 0 0 4px #4639191c;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    99% 8%,
+    100% 12%,
+    99% 24%,
+    100% 35%,
+    99% 48%,
+    100% 53%,
+    99% 68%,
+    100% 80%,
+    99% 90%,
+    100% 100%,
+    0% 100%,
+    1% 91%,
+    0% 80%,
+    1% 73%,
+    0 64%,
+    1% 56%,
+    0% 42%,
+    1% 30%,
+    0% 21%,
+    1% 12%
+  );
+  transform: rotate(-5deg);
+}
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.88;
+  object-fit: cover;
+}
+.frameNav {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 18px;
+  width: fit-content;
+}
+.frameNav span {
+  font: 500 13px var(--mono);
+  white-space: nowrap;
+}
+.frameNav i {
+  font-style: normal;
+  color: #878479;
+}
+.journal .frameNav button {
+  padding: 0;
+  border: 1px solid #999587;
+  background: transparent;
+  min-height: 37px;
+  width: 37px;
+  border-radius: 50%;
+}
+.frameNav button svg {
+  width: 17px;
+}
+.journal .frameNav button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.reel {
+  position: absolute;
+  bottom: 0.2%;
+  right: -1.4%;
+  width: 72%;
+  transform: rotate(-4.8deg);
+  filter: drop-shadow(0 3px 2px #3123132b) drop-shadow(0 7px 6px #25150326);
+}
+.reel > div {
+  position: relative;
+  display: flex;
+  gap: 1.5%;
+  padding: 3.7% 2.5%;
+  background: #201d18 var(--grain);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.reel > div:before,
+.reel > div:after {
+  content: "";
+  position: absolute;
+  height: 7%;
+  width: 98%;
+  left: 1%;
+  top: 5%;
+  background: radial-gradient(
+      ellipse 37% 100% at 50% 50%,
+      #f5eddb 82%,
+      transparent 83%
+    )
+    left center/3.45% 100% repeat-x;
+}
+.reel > div:after {
+  top: auto;
+  bottom: 5%;
+}
+.journal .reel button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 1px;
+  border: none;
+  background: #27241e;
+  padding: 0;
+  opacity: 0.72;
+}
+.reel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.53;
+  object-fit: cover;
+}
+.journal .reel button[aria-pressed="true"],
+.journal .reel button:hover {
+  opacity: 1;
+  transform: scale(1.01);
+}
+.reel button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #ff6745;
+  box-shadow: 0 0 2px #000;
+}
+.journal .reel button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.journal .toolbar {
+  gap: clamp(22px, 3.2vw, 56px);
+  margin: 28px 0 22px;
+}
+.journal .toolbar h2 {
+  font: 610 clamp(29px, 2.5vw, 42px)/1.15 var(--serif);
+  letter-spacing: -0.035em;
+}
+.toolbar .trendMark {
+  width: 35px;
+  height: 26px;
+  transform: rotate(4deg);
+}
+.journal .types {
+  background: transparent;
+  gap: clamp(14px, 1.5vw, 26px);
+  border-radius: 0;
+  padding: 0;
+}
+.journal .types button {
+  position: relative;
+  padding: 9px 0;
+  color: var(--muted);
+  font-size: 14px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.journal .types button[aria-pressed="true"],
+.journal .types button:hover {
+  color: var(--accent);
+  background: none;
+}
+.journal .types button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  left: 0;
+  transform: rotate(-2deg);
+}
+.journal .tools button {
+  border-color: var(--line);
+  color: var(--ink);
+  min-height: 39px;
+}
+.journal .tools button[aria-expanded="true"] {
+  background: var(--hover);
+}
+.journal .tools button.freeToggle[aria-pressed="true"] {
+  color: #195b39;
+  background: #dbeade;
+  border-color: #447258;
+}
+.journal .freeToggle > span:first-child {
+  background: #318453;
+}
+.journal article strong {
+  font-weight: 810;
+}
+.journal .poster {
+  border-radius: 5px;
+  box-shadow:
+    0 1px 3px #17151121,
+    0 5px 10px #1715110a;
+}
+.journal article a:hover .poster {
+  transform: translateY(-4px) rotate(-0.75deg);
+  box-shadow: 0 10px 19px #281e1429;
+}
+.journal .cardBookmark {
+  top: 0;
+  right: 9px;
+  filter: drop-shadow(0px 1px 3px #0004);
+}
+.journal .cardBookmark button {
+  background: #fff9eefa;
+  color: var(--ink);
+  min-height: 39px;
+  align-items: start;
+  padding: 6px 0 0;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+  width: 30px;
+}
+.journal .cardBookmark button:hover,
+.journal .cardBookmark button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--buttonInk);
+}
+.journal .cardBookmark:focus-within {
+  outline: 3px solid #368af8;
+}
+.journal .cardMeta button {
+  background: transparent;
+}
+.journal .cardMeta button:hover {
+  color: var(--accent);
+  background: transparent;
+}
+.journal footer p {
+  color: var(--muted);
+}
+@media (min-width: 981px) and (max-width: 1120px) {
+  .journal .toolbar {
+    gap: 24px;
+  }
+  .journal .types button {
+    font-size: 13px;
+  }
+  .heroActions button {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 1100px) {
+  .spotlight,
+  .spotPlaceholder {
+    min-height: 440px;
+    gap: 4%;
+    grid-template-columns: 44% 52%;
+  }
+  .spotContent .facts {
+    font-size: 12px;
+    gap: 6px 10px;
+  }
+  .spotContent .facts span {
+    gap: 10px;
+  }
+  .frameNav {
+    gap: 7px;
+  }
+  .journal .frameNav button {
+    width: 31px;
+    min-height: 31px;
+  }
+  .reel {
+    width: 69%;
+  }
+}
+@media (max-width: 980px) {
+  .journal .toolbar {
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .journal .types {
+    width: fit-content;
+    order: initial;
+    gap: 15px;
+  }
+  .journal .types button {
+    font-size: 13px;
+  }
+  .journal .tools .desktop {
+    display: none;
+  }
+  .journal .tools button {
+    min-height: 36px;
+  }
+  .journal .toolbar h2 {
+    font-size: 27px;
+    gap: 7px;
+  }
+  .toolbar .trendMark {
+    width: 28px;
+  }
+  .spotlight,
+  .spotPlaceholder {
+    padding: 32px 0;
+    min-height: 395px;
+  }
+  .frameNav span {
+    font-size: 11px;
+  }
+  .reel {
+    width: 65%;
+  }
+  .spotContent .overline {
+    font-size: 12px;
+  }
+  .spotContent h1 {
+    margin: 14px 0 20px;
+  }
+  .spotContent p {
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .heroActions {
+    gap: 9px;
+  }
+  .heroActions button {
+    min-height: 43px;
+    font-size: 13px;
+    padding: 10px 13px;
+  }
+  .readLink {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 760px) {
+  .journal nav {
+    height: auto;
+  }
+  .journal .brand {
+    font-size: 21px;
+  }
+  .journal nav form {
+    max-width: none;
+  }
+  .journal nav input {
+    font-size: 16px;
+  }
+  .spotlight,
+  .spotPlaceholder {
+    display: flex;
+    flex-direction: column;
+    padding: 32px 0 24px;
+    gap: 17px;
+    align-items: stretch;
+    min-height: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .spotPlaceholder {
+    min-height: 560px;
+  }
+  .print {
+    width: 96%;
+    margin: 0 auto;
+  }
+  .scene {
+    aspect-ratio: 2.1;
+  }
+  .frameNav {
+    margin-top: 12px;
+    gap: 7px;
+  }
+  .frameNav span {
+    font-size: 11px;
+  }
+  .journal .frameNav button {
+    min-height: 30px;
+    width: 30px;
+  }
+  .reel {
+    width: 63%;
+    bottom: 2%;
+  }
+  .spotContent .overline {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .pressMark {
+    width: 18px;
+    height: 18px;
+  }
+  .spotContent h1,
+  .spotContent h1.longTitle {
+    font-size: min(12.7cqw, 62px);
+    margin: 12px 0 17px;
+  }
+  .spotContent h1 em {
+    display: inline-block;
+  }
+  .spotContent .facts {
+    font-size: 12px;
+  }
+  .spotContent p {
+    font-size: 14px;
+    margin: 11px 0 15px;
+    display: block;
+    max-width: none;
+  }
+  .heroActions button {
+    font-size: 14px;
+    padding-inline: 16px;
+    min-height: 44px;
+  }
+  .heroActions {
+    gap: 12px;
+  }
+  .readLink {
+    font-size: 14px;
+  }
+  .journal .toolbar {
+    margin: 18px 0 14px;
+    gap: 10px;
+  }
+  .journal .types {
+    order: 2;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+  .journal .types button {
+    flex: none;
+    font-size: 13px;
+  }
+  .journal .toolbar h2 {
+    font-size: 26px;
+  }
+  .journal .tools button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 385px) {
+  .journal .toolbar h2 {
+    font-size: 23px;
+  }
+  .toolbar .trendMark {
+    display: none;
+  }
+  .journal .types button {
+    font-size: 12px;
+  }
+  .heroActions {
+    gap: 8px;
+  }
+  .heroActions button {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .readLink {
+    font-size: 13px;
+  }
+  .frameNav span {
+    font-size: 10px;
+  }
+  .frameNav {
+    gap: 5px;
+  }
+  .reel {
+    width: 60%;
+  }
+  .spotContent .facts {
+    font-size: 11px;
+    gap: 6px 8px;
+  }
+  .spotContent .facts span {
+    gap: 8px;
+  }
+}

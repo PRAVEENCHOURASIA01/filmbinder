@@ -1,0 +1,421 @@
+/* Day and evening editions use the same paper grain and ink hierarchy. */
+.journal {
+  --greenwash: #e4efe4;
+  --cover: #fdfaf2;
+  min-height: 100vh;
+}
+html:has(.journal) {
+  background: #f8f5ec;
+}
+html[data-theme="dark"]:has(.journal) {
+  background: #191917;
+}
+[data-theme="dark"] .journal {
+  color-scheme: dark;
+  --paper: #181917;
+  --ink: #faf2df;
+  --accent: #ff9378;
+  --buttonInk: #231711;
+  --muted: #c3bfb3;
+  --line: #57564c;
+  --panel: #22231f;
+  --hover: #393932;
+  --field: #242521;
+  --wash: #392922;
+  --green: #89e3ad;
+  --greenwash: #1e3127;
+  --cover: #cfc4ae;
+}
+[data-theme="dark"] .journal :focus-visible,
+[data-theme="dark"] .region:focus-within {
+  outline-color: #a4dfff;
+}
+[data-theme="dark"] .journal .tools button.freeToggle[aria-pressed="true"] {
+  color: var(--green);
+  background: var(--greenwash);
+}
+[data-theme="dark"] .journal .heroActions .favorite[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--wash);
+}
+[data-theme="dark"] .journal .cardBookmark button:not([aria-pressed="true"]) {
+  color: #222;
+}
+[data-theme="dark"] .journal .still {
+  background-color: var(--cover);
+}
+.journal nav {
+  column-gap: clamp(20px, 3vw, 52px);
+}
+.journal .themeSwitch {
+  order: 2;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  flex: none;
+  margin-left: -12px;
+}
+.journal .themeSwitch:hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+.journal .primary,
+.journal .subheader button {
+  background: var(--accent);
+  color: var(--buttonInk);
+  border-color: transparent;
+}
+.journal .primary:hover,
+.journal .subheader button:hover {
+  background: var(--accent);
+  color: var(--buttonInk);
+  filter: brightness(0.92);
+}
+.journal .inner h1,
+.journal .inner h2,
+dialog .row strong {
+  font-family: var(--serif);
+  font-weight: 570;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+.inner h2 {
+  font-size: clamp(25px, 2.35vw, 38px);
+}
+.inner .overline,
+.meta > span:first-child,
+.watchHeading > span,
+.paid h3,
+.review h3 {
+  font: 500 13px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.inner .overline,
+.meta > span:first-child {
+  color: var(--accent);
+}
+.inner .back {
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.journal .inner .facts {
+  font: 500 14px var(--mono);
+  color: var(--ink);
+}
+.inner .facts span + span:before {
+  background: var(--accent);
+}
+.mounted.still {
+  padding: 3%;
+  transform: rotate(-2deg);
+  box-shadow: 0 4px 12px #231d1426;
+}
+.mounted.still:after {
+  top: -2%;
+  width: 48%;
+  left: 26%;
+  height: 7%;
+}
+.mounted .poster {
+  border-radius: 0;
+  box-shadow: none;
+}
+.detail {
+  padding: 10px 0 18px;
+}
+.detail .filmHeader h1 {
+  font-size: clamp(38px, 5.4vw, 84px);
+}
+.filmHeader h1 em {
+  position: relative;
+  display: inline-block;
+}
+.filmHeader em svg {
+  position: absolute;
+  left: 0;
+  bottom: -0.08em;
+  width: 100%;
+  height: 0.13em;
+  color: var(--accent);
+}
+.filmBody p {
+  font-size: 16px;
+  max-width: 68ch;
+}
+.rating {
+  border-color: var(--line);
+}
+.rating svg {
+  color: #c18a15;
+}
+.journal .subControls button:hover,
+.journal .subControls button[aria-pressed="true"] {
+  color: var(--accent);
+  background: transparent;
+}
+.columns section,
+.backup,
+.tabs,
+.subheader {
+  border-color: var(--line);
+}
+.journal
+  .columns
+  :is(.offer, .catalogs, .fmhy, .catalogLinks a, .freeOffers, .directoryIcon),
+.journal .lists a,
+textarea,
+.empty,
+dialog,
+.suggest {
+  border-radius: 7px;
+}
+.journal .catalogLinks a,
+.journal .offer,
+.journal .lists a,
+.journal textarea,
+.journal dialog input {
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+.journal :is(.offer, .fmhy, .catalogLinks a, .lists a, .suggest a):hover {
+  background: var(--hover);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.watch .fmhy {
+  border-left: 3px solid var(--accent);
+}
+.journal .review textarea {
+  padding: 11px 14px;
+  line-height: 28px;
+  min-height: 166px;
+  background-image: repeating-linear-gradient(
+    transparent 0 27px,
+    color-mix(in srgb, var(--line), transparent 50%) 27px 28px
+  );
+  background-position: 0 8px;
+}
+.journal ::placeholder {
+  color: var(--muted);
+}
+.journal .review form button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.journal .review form button:first-child:hover {
+  background: var(--accent);
+  color: var(--buttonInk);
+}
+.paid h3,
+.review h3 {
+  color: var(--muted);
+}
+.paid h3:after,
+.review h3:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.subheader {
+  padding: 8px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.subheader h1 em {
+  font-weight: 500;
+}
+.tabs a[aria-current] {
+  color: var(--accent);
+}
+.journal .lists a {
+  border-top: 3px solid var(--accent);
+  font: 580 21px var(--serif);
+}
+.lists small {
+  font: 500 12px var(--mono);
+  margin-top: 7px;
+}
+.journal .lists .poster {
+  border: 2px solid #fffcf4;
+  border-radius: 1px;
+}
+.journal .empty {
+  background: var(--field);
+  padding: 52px 10px;
+}
+.empty a {
+  color: var(--accent);
+}
+.journal .shared {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6%;
+  padding: 24px 1% 42px 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  overflow: visible;
+  min-height: 0;
+}
+.shared > div {
+  flex: 1;
+  min-width: 0;
+}
+.shared .still {
+  width: 37%;
+  padding: 0.65%;
+}
+.shared h1 {
+  margin-top: 19px;
+}
+.shared blockquote {
+  font: italic 460 clamp(20px, 2vw, 30px)/1.45 var(--serif);
+  color: var(--muted);
+}
+dialog .row strong {
+  font-size: 25px;
+}
+.journal dialog {
+  background: var(--paper) var(--grain);
+  color: var(--ink);
+}
+.journal dialog::backdrop {
+  background: #0d0b09b8;
+  backdrop-filter: blur(4px);
+}
+dialog > button,
+dialog > form > button {
+  width: 100%;
+}
+.journal .suggest {
+  background: var(--paper);
+}
+.journal .suggest a {
+  border-radius: 6px;
+}
+@media (max-width: 980px) {
+  .journal nav {
+    column-gap: 16px;
+  }
+  .journal .themeSwitch {
+    margin-left: 0;
+  }
+  .filmBody p {
+    font-size: 14px;
+  }
+  .journal .inner .facts {
+    font-size: 12px;
+  }
+  .meta > span:first-child {
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .journal nav {
+    column-gap: 14px;
+  }
+  .journal .themeSwitch {
+    width: 35px;
+    min-height: 35px;
+  }
+  .inner .back {
+    margin-bottom: 10px;
+  }
+  .detail .filmHeader h1 {
+    font-size: clamp(28px, 7.5vw, 42px);
+  }
+  .detail {
+    padding-bottom: 0;
+  }
+  .meta .pressMark {
+    width: 16px;
+    height: 16px;
+  }
+  .meta > span:first-child {
+    gap: 5px;
+  }
+  .rating {
+    padding-left: 7px;
+  }
+  .journal .shared {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 14px 0 24px;
+    gap: 27px;
+  }
+  .shared .still {
+    padding: 1.5%;
+    width: 96%;
+    align-self: center;
+  }
+  .shared .scene {
+    aspect-ratio: 2.4;
+  }
+  .shared h1 {
+    margin-top: 10px;
+  }
+  .subheader {
+    padding-bottom: 18px;
+  }
+  .journal .review textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 450px) {
+  .journal .lib span {
+    display: none;
+  }
+  .journal nav {
+    column-gap: 13px;
+  }
+  .journal .subheader h1 {
+    font-size: 29px;
+  }
+  .journal .subheader button {
+    padding: 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .meta {
+    flex-wrap: wrap;
+  }
+  .inner .overline {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .journal nav {
+    column-gap: 9px;
+  }
+  .journal .brand {
+    font-size: 19px;
+  }
+  .journal .region svg:last-of-type {
+    display: none;
+  }
+  .journal .subheader button svg {
+    display: none;
+  }
+}
+.journal dialog .row {
+  flex-wrap: nowrap;
+}
+.journal dialog .themeSwitch {
+  order: initial;
+  margin-left: auto;
+}
+.journal dialog .row button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+}
