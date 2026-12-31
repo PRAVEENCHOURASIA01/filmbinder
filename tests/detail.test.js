@@ -40,3 +40,22 @@ test("IMDb, trailers, country offers and platform filtering", async () => {
   global.fetch = async () => Response.json({});
   assert.equal((await detail("movie-2")).rating, null);
 });
+test("direct links require a matching region and an official title URL", async () => {
+  const { titleLinks } = await import("../catalog.js");
+  const cx = Buffer.from(
+    JSON.stringify({ data: [{ data: { providerId: 8 } }] }),
+  ).toString("base64url");
+  const offer = (url) =>
+    '<a href="https://click.justwatch.com/a?cx=' +
+    cx +
+    "&r=" +
+    encodeURIComponent(url) +
+    '&uct_country=in">';
+  const dest = "https://www.netflix.com/title/70305903";
+  assert.equal(titleLinks(offer(dest), "IN").get(8).url, dest);
+  assert.equal(titleLinks(offer(dest), "US").size, 0);
+  assert.equal(
+    titleLinks(offer("https://netflix.com.example.com/title/12"), "IN").size,
+    0,
+  );
+});

@@ -9,7 +9,15 @@ export default function WatchOptions({ title, country, region }) {
     const source = isFree
       ? offerLink(p.provider_id, title.title, country)
       : null;
-    const href = source || title.link;
+    const query = encodeURIComponent(title.title);
+    const fallback = /^Netflix( |$)/.test(p.provider_name)
+      ? "https://www.netflix.com/search?q=" + query
+      : /^(Amazon Prime Video|Amazon Video|Prime Video)( |$)/.test(
+            p.provider_name,
+          )
+        ? "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + query
+        : null;
+    const href = p.direct || fallback || source || title.link;
     const contents = (
       <>
         {p.logo_path ? (
@@ -25,6 +33,7 @@ export default function WatchOptions({ title, country, region }) {
         )}
         <span>
           {p.provider_name}
+          {fallback && !p.direct && <small>Search platform</small>}
           {isFree && p.withAds && <small>With ads</small>}
         </span>
         {href && <ArrowUpRight aria-hidden="true" />}
@@ -38,7 +47,11 @@ export default function WatchOptions({ title, country, region }) {
         target="_blank"
         rel="noreferrer"
         title={
-          source ? "Search " + p.provider_name : "See regional offers on TMDB"
+          p.direct
+            ? "Open " + title.title + " on " + p.provider_name
+            : source || fallback
+              ? "Search " + p.provider_name
+              : "See regional offers on TMDB"
         }
       >
         {contents}

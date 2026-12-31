@@ -195,6 +195,16 @@ export async function detail(id, country, includeRating = true) {
           ?.imdbRating
       : null;
   const watch = d["watch/providers"]?.results?.[region(country)];
+  const regionalGroups = groups(watch);
+  const offers = regionalGroups
+    .flatMap((g) => g.items)
+    .filter((p) =>
+      /^(Netflix|Amazon Prime Video|Amazon Video|Prime Video)( |$)/.test(
+        p.provider_name,
+      ),
+    );
+  if (includeRating && offers.length)
+    await resolveLinks(watch?.link, region(country), offers);
   const videos = (d.videos?.results || []).filter(
     (v) =>
       v.site === "YouTube" && v.type === "Trailer" && /^[\w-]{11}$/.test(v.key),
@@ -208,7 +218,7 @@ export async function detail(id, country, includeRating = true) {
     imdb,
     rating: Number(rating) || null,
     trailer: (videos.find((v) => v.official) || videos[0])?.key,
-    groups: groups(watch),
+    groups: regionalGroups,
     link: watch?.link,
   };
 }
@@ -258,4 +268,73 @@ export async function spotlight() {
         note: selection[id],
       };
     });
+}
+
+// Match only the current region's JustWatch offers. Never forward an arbitrary URL.
+export function titleLinks(html, country) {
+  const links = new Map();
+  for (const [, raw] of html.matchAll(
+    /href="(https:\/\/click\.justwatch\.com\/a\?[^"]+)"/g,
+  )) {
+    try {
+      const q = new URL(raw.replaceAll("&amp;", "&")).searchParams;
+      if (q.get("uct_country")?.toUpperCase() !== country) continue;
+      const target = new URL(q.get("r"));
+      if (
+        target.protocol !== "https:" ||
+        target.username ||
+        target.password ||
+        target.port
+      )
+        continue;
+      const { hostname, pathname: path } = target;
+      const netflix =
+        /^(www\.)?netflix\.com$/.test(hostname) &&
+        /\/(title|watch)\/\d+/.test(path);
+      const prime =
+        /^((app|www)\.)?primevideo\.com$/.test(hostname) &&
+        /\/detail(\/|$)/.test(path);
+      const amazon =
+        /^www\.amazon\.(com|co\.uk|de|in|co\.jp|ca|fr|it|es|com\.au)$/.test(
+          hostname,
+        ) && /\/(dp|gp\/video\/detail|gp\/product)\//.test(path);
+      if (!netflix && !prime && !amazon) continue;
+      const data = JSON.parse(
+        Buffer.from(q.get("cx"), "base64url").toString(),
+      ).data;
+      const provider = data.find((x) => x.data?.providerId)?.data.providerId;
+      if (provider && !links.has(provider))
+        links.set(provider, { url: target.href, netflix });
+    } catch {
+      continue;
+    }
+  }
+  return links;
+}
+const destinations = new Map();
+async function resolveLinks(link, country, offers) {
+  if (!link?.startsWith("https://www.themoviedb.org/")) return;
+  const key = country + link;
+  let hit = destinations.get(key);
+  if (!hit || hit.until < Date.now()) {
+    const pending = fetch(link, {
+      signal: AbortSignal.timeout(4000),
+      redirect: "error",
+    })
+      .then(async (r) =>
+        r.ok ? titleLinks(await r.text(), country) : new Map(),
+      )
+      .catch(() => new Map());
+    if (destinations.size >= 500)
+      destinations.delete(destinations.keys().next().value);
+    hit = { pending, until: Date.now() + 900000 };
+    destinations.set(key, hit);
+  }
+  const links = await hit.pending;
+  if (!links.size) hit.until = Math.min(hit.until, Date.now() + 60000);
+  for (const p of offers) {
+    const match = links.get(p.provider_id);
+    if (match && match.netflix === p.provider_name.startsWith("Netflix"))
+      p.direct = match.url;
+  }
 }
