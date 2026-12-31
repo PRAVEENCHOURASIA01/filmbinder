@@ -8,7 +8,14 @@ Discover movies, series and documentaries. Keep a private library in your browse
 
 ## Local setup
 
-Use Node 24.9+ or 26 with npm. From the repository root run
+Use Node 24.9+ or 26 with npm. For a fresh checkout, run
+
+```sh
+git clone https://github.com/PRAVEENCHOURASIA01/filmbinder.git
+cd filmbinder
+```
+
+From the repository root, run
 
 ```sh
 npm ci
